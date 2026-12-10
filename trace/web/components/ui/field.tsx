@@ -40,8 +40,8 @@ export function Field({
             ${!textarea ? "h-12" : ""}
             ${isError ? "border-danger-600" : ""}
             ${!isError ? "placeholder-gray-400" : ""}
-            ${rest.className}`
-        }/> 
+            ${rest.className}`}
+        />
         {textarea && <textarea className="block w-full rounded-xl px-3 py-2 h-24 resize-none outline-none transition-colors focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500" />}
       </div>
 
@@ -52,7 +52,7 @@ export function Field({
           <AlertCircle className="w-4 h-4 text-danger-600 flex-shrink-0 mt-0.5" aria-hidden />
           <span className="text-[14px] text-danger-600 ml-3">{error}</span>
         </div>
-      </div>
+      )}
     </div>
   );
 }
