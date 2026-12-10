@@ -63,12 +63,12 @@ contract BatchRegistry {
     error NotCurrentHolder(bytes32 batchId, address caller);
     error NotRegistrant(bytes32 batchId, address caller);
     error BatchNotActive(bytes32 batchId);
+    error BatchExpired(bytes32 batchId, uint64 expiry);
     error TransferNotProposed(bytes32 batchId, address to);
     error NotProposedRecipient(bytes32 batchId, address caller);
     error CommitmentAlreadyUsed(bytes32 commitment);
     error CommitmentMissing(bytes32 commitment);
     error RevealTooEarly(bytes32 commitment, uint256 currentBlock, uint256 requiredBlock);
-    error CommitmentSenderMismatch(bytes32 commitment, address expected, address actual);
     error InvalidMerkleProof(bytes32 batchId, bytes32 unitLeaf);
     error UnitAlreadyClaimed(bytes32 batchId, bytes32 unitLeaf);
     error InvalidReasonHash();
@@ -102,8 +102,7 @@ contract BatchRegistry {
 
     mapping(bytes32 batchId => Batch) private batches;
     mapping(bytes32 batchId => CustodyTransfer) private transfers;
-    mapping(bytes32 commitment => uint256 blockNumber) public commitmentBlocks;
-    mapping(bytes32 commitment => address sender) public commitmentSenders;
+    mapping(address sender => mapping(bytes32 commitment => uint256 blockNumber)) public commitmentBlocks;
     mapping(bytes32 batchId => mapping(bytes32 unitLeaf => UnitClaim)) private unitClaims;
     mapping(bytes32 batchId => mapping(bytes32 unitLeaf => bool)) public isUnitClaimed;
 
@@ -111,14 +110,23 @@ contract BatchRegistry {
     //                         REGISTRATION
     // ============================================================
 
+    /// @notice Derives the unique on-chain batch id for a registrant and salt.
+    /// @param registrant Address that will register the batch.
+    /// @param salt Non-zero value chosen by the registrant.
+    function computeBatchId(address registrant, bytes32 salt) public pure returns (bytes32) {
+        return keccak256(abi.encode(registrant, salt));
+    }
+
     /// @notice Registers a new product batch.
-    /// @dev `batchId` must be unique. Only hashes/ids are stored on-chain.
-    /// @param batchId Unique batch identifier.
+    /// @dev The caller-supplied salt is combined with `msg.sender` to derive a unique batch id.
+    /// Only hashes/ids are stored on-chain.
+    /// @param salt Non-zero value used with the caller's address to derive the batch id.
     /// @param metadataHash Hash of off-chain BatchMetadata.
     /// @param unitsRoot Merkle root of unit leaves for this batch.
     /// @param expiry Unix timestamp when the batch expires; 0 means no expiry.
-    function registerBatch(bytes32 batchId, bytes32 metadataHash, bytes32 unitsRoot, uint64 expiry) external {
-        if (batchId == bytes32(0)) revert InvalidBatchId();
+    function registerBatch(bytes32 salt, bytes32 metadataHash, bytes32 unitsRoot, uint64 expiry) external {
+        if (salt == bytes32(0)) revert InvalidBatchId();
+        bytes32 batchId = computeBatchId(msg.sender, salt);
         if (batches[batchId].status != BatchStatus.None) revert BatchAlreadyExists(batchId);
         if (metadataHash == bytes32(0)) revert InvalidMetadataHash();
         if (unitsRoot == bytes32(0)) revert InvalidUnitsRoot();
@@ -192,13 +200,15 @@ contract BatchRegistry {
 
     /// @notice Commits to a future unit claim.
     /// @dev Commitment must be keccak256(abi.encode(batchId, unitCode, msg.sender)).
+    /// Unit codes must be 32 random bytes generated with a cryptographically secure source in the
+    /// browser. Low-entropy codes (small integers, sequential values, short strings) can be
+    /// brute-forced from the commitment because batchId and msg.sender are public.
     /// @param commitment Commitment hash.
     function commitClaim(bytes32 commitment) external {
         if (commitment == bytes32(0)) revert CommitmentMissing(commitment);
-        if (commitmentBlocks[commitment] != 0) revert CommitmentAlreadyUsed(commitment);
+        if (commitmentBlocks[msg.sender][commitment] != 0) revert CommitmentAlreadyUsed(commitment);
 
-        commitmentBlocks[commitment] = block.number;
-        commitmentSenders[commitment] = msg.sender;
+        commitmentBlocks[msg.sender][commitment] = block.number;
 
         emit ClaimCommitted(commitment, msg.sender, block.number);
     }
@@ -212,20 +222,15 @@ contract BatchRegistry {
         Batch storage batch = _getActiveBatch(batchId);
 
         bytes32 commitment = keccak256(abi.encode(batchId, unitCode, msg.sender));
-        uint256 commitBlock = commitmentBlocks[commitment];
+        uint256 commitBlock = commitmentBlocks[msg.sender][commitment];
         if (commitBlock == 0) revert CommitmentMissing(commitment);
         if (block.number <= commitBlock) revert RevealTooEarly(commitment, block.number, commitBlock + 1);
-
-        address committer = commitmentSenders[commitment];
-        if (committer != msg.sender) revert CommitmentSenderMismatch(commitment, committer, msg.sender);
 
         bytes32 unitLeaf = keccak256(bytes.concat(keccak256(abi.encode(unitCode))));
         if (isUnitClaimed[batchId][unitLeaf]) revert UnitAlreadyClaimed(batchId, unitLeaf);
         if (!MerkleProof.verify(proof, batch.unitsRoot, unitLeaf)) revert InvalidMerkleProof(batchId, unitLeaf);
 
-        // Consume commitment before external effects beyond storage/event are possible.
-        delete commitmentBlocks[commitment];
-        delete commitmentSenders[commitment];
+        delete commitmentBlocks[msg.sender][commitment];
 
         uint64 claimedAt = uint64(block.timestamp);
         unitClaims[batchId][unitLeaf] = UnitClaim({
@@ -245,6 +250,8 @@ contract BatchRegistry {
 
     /// @notice Flags a batch as suspicious.
     /// @dev Anyone can flag. Reason text/evidence stay off-chain; only reasonHash is stored/emitted.
+    /// The reporter is the submitting address and may be a relayer, so flag counts must be
+    /// de-duplicated off-chain (for example by device id and reasonHash).
     /// @param batchId Batch identifier.
     /// @param reasonHash Hash of off-chain flag reason/evidence.
     function flagBatch(bytes32 batchId, bytes32 reasonHash) external {
@@ -285,8 +292,8 @@ contract BatchRegistry {
         return unitClaims[batchId][unitLeaf];
     }
 
-    function getCommitment(bytes32 commitment) external view returns (uint256 blockNumber, address sender) {
-        return (commitmentBlocks[commitment], commitmentSenders[commitment]);
+    function getCommitment(address sender, bytes32 commitment) external view returns (uint256 blockNumber) {
+        return commitmentBlocks[sender][commitment];
     }
 
     // ============================================================
@@ -301,5 +308,6 @@ contract BatchRegistry {
         batch = batches[batchId];
         if (batch.status == BatchStatus.None) revert BatchNotFound(batchId);
         if (batch.status != BatchStatus.Active) revert BatchNotActive(batchId);
+        if (batch.expiry != 0 && block.timestamp >= batch.expiry) revert BatchExpired(batchId, batch.expiry);
     }
 }

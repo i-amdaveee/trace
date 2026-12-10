@@ -18,6 +18,8 @@ contract BatchRegistryHandler is Test {
     mapping(bytes32 => bool) public leafTracked;
     bool public recalledObserved;
     bool public proposeViolation;
+    bool public recallByNonRegistrant;
+    bool public revealByNonCommitter;
 
     address[] public actors;
     mapping(bytes32 => uint256) public commitmentsBlock;
@@ -40,7 +42,7 @@ contract BatchRegistryHandler is Test {
         address actor = actors[actorSeed % actors.length];
         bytes32 commitment = keccak256(abi.encode(batchId, unitCode, actor));
 
-        (uint256 existingBlock,) = registry.getCommitment(commitment);
+        uint256 existingBlock = registry.getCommitment(actor, commitment);
         if (existingBlock == 0 && !registry.isUnitClaimed(batchId, unitLeaf)) {
             vm.prank(actor);
             try registry.commitClaim(commitment) {
@@ -49,7 +51,7 @@ contract BatchRegistryHandler is Test {
         }
 
         vm.roll(block.number + 1);
-        (uint256 commitBlock,) = registry.getCommitment(commitment);
+        uint256 commitBlock = registry.getCommitment(actor, commitment);
         if (commitBlock != 0 && block.number > commitBlock && !registry.isUnitClaimed(batchId, unitLeaf)) {
             vm.prank(actor);
             try registry.revealClaim(batchId, unitCode, proof) {
@@ -107,6 +109,50 @@ contract BatchRegistryHandler is Test {
         } catch {}
     }
 
+    function recallAsActor(uint256 actorSeed) external {
+        address actor = actors[actorSeed % actors.length];
+        BatchRegistry.Batch memory b = registry.getBatch(batchId);
+        if (b.status != BatchRegistry.BatchStatus.Active) return;
+        vm.prank(actor);
+        try registry.recallBatch(batchId, keccak256(abi.encode("recall-actor", actorSeed))) {
+            if (actor != registrant) recallByNonRegistrant = true;
+            recalledObserved = true;
+        } catch {}
+    }
+
+    function commitOnly(uint256 actorSeed) external {
+        address actor = actors[actorSeed % actors.length];
+        bytes32 commitment = keccak256(abi.encode(batchId, unitCode, actor));
+        if (registry.getCommitment(actor, commitment) != 0) return;
+        if (registry.isUnitClaimed(batchId, unitLeaf)) return;
+
+        vm.prank(actor);
+        try registry.commitClaim(commitment) {
+            commitmentsBlock[commitment] = block.number;
+        } catch {}
+    }
+
+    function revealAsNonCommitter(uint256 committerSeed, uint256 revealerSeed) external {
+        address committer = actors[committerSeed % actors.length];
+        address revealer = actors[revealerSeed % actors.length];
+        if (revealer == committer) return;
+        if (registry.isUnitClaimed(batchId, unitLeaf)) return;
+
+        bytes32 committerCommitment = keccak256(abi.encode(batchId, unitCode, committer));
+        uint256 commitBlock = registry.getCommitment(committer, committerCommitment);
+        if (commitBlock == 0) return;
+
+        bytes32 revealerCommitment = keccak256(abi.encode(batchId, unitCode, revealer));
+        if (registry.getCommitment(revealer, revealerCommitment) != 0) return;
+
+        if (block.number <= commitBlock) vm.roll(commitBlock + 1);
+
+        vm.prank(revealer);
+        try registry.revealClaim(batchId, unitCode, proof) {
+            revealByNonCommitter = true;
+        } catch {}
+    }
+
     function claimedLeavesLength() external view returns (uint256) {
         return claimedLeaves.length;
     }
@@ -116,7 +162,8 @@ contract BatchRegistryInvariantTest is StdInvariant, Test {
     BatchRegistry public registry;
     BatchRegistryHandler public handler;
 
-    bytes32 public constant BATCH_ID = keccak256("batch-invariant");
+    bytes32 public constant BATCH_SALT = keccak256("batch-invariant");
+    bytes32 public batchId;
     bytes32 public constant UNIT_CODE = keccak256("unit-invariant");
     bytes32 public constant METADATA_HASH = keccak256("meta");
 
@@ -126,10 +173,11 @@ contract BatchRegistryInvariantTest is StdInvariant, Test {
         bytes32[] memory proof = new bytes32[](0);
 
         address registrant = makeAddr("registrant");
+        batchId = registry.computeBatchId(registrant, BATCH_SALT);
         vm.prank(registrant);
-        registry.registerBatch(BATCH_ID, METADATA_HASH, leaf, 0);
+        registry.registerBatch(BATCH_SALT, METADATA_HASH, leaf, 0);
 
-        handler = new BatchRegistryHandler(registry, BATCH_ID, UNIT_CODE, proof, registrant);
+        handler = new BatchRegistryHandler(registry, batchId, UNIT_CODE, proof, registrant);
         targetContract(address(handler));
     }
 
@@ -138,7 +186,7 @@ contract BatchRegistryInvariantTest is StdInvariant, Test {
         uint256 len = handler.claimedLeavesLength();
         for (uint256 i = 0; i < len; i++) {
             bytes32 leaf = handler.claimedLeaves(i);
-            assertTrue(registry.isUnitClaimed(BATCH_ID, leaf));
+            assertTrue(registry.isUnitClaimed(batchId, leaf));
         }
     }
 
@@ -150,7 +198,17 @@ contract BatchRegistryInvariantTest is StdInvariant, Test {
     /// @notice A recalled batch can never return to Active.
     function invariant_recalledBatchNeverReturnsActive() public view {
         if (handler.recalledObserved()) {
-            assertEq(uint8(registry.getBatch(BATCH_ID).status), uint8(BatchRegistry.BatchStatus.Recalled));
+            assertEq(uint8(registry.getBatch(batchId).status), uint8(BatchRegistry.BatchStatus.Recalled));
         }
+    }
+
+    /// @notice Only the original registrant can recall a batch.
+    function invariant_onlyOriginalRegistrantCanRecall() public view {
+        assertFalse(handler.recallByNonRegistrant());
+    }
+
+    /// @notice Only the sender that created a commitment can reveal it.
+    function invariant_commitmentOnlyRevealedBySender() public view {
+        assertFalse(handler.revealByNonCommitter());
     }
 }

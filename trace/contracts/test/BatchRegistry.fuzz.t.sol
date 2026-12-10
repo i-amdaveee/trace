@@ -22,9 +22,10 @@ contract BatchRegistryFuzzTest is Test {
         bytes32 otherLeaf = _leaf(otherUnitCode);
         (bytes32 root, bytes32[] memory proof) = _twoLeafProof(unitCode, otherUnitCode);
 
-        bytes32 batchId = keccak256(abi.encode("batch", unitCode, otherUnitCode));
+        bytes32 salt = keccak256(abi.encode("batch", unitCode, otherUnitCode));
+        bytes32 batchId = registry.computeBatchId(registrant, salt);
         vm.prank(registrant);
-        registry.registerBatch(batchId, keccak256("meta"), root, 0);
+        registry.registerBatch(salt, keccak256("meta"), root, 0);
 
         // Valid proof claims.
         bytes32 commitment = keccak256(abi.encode(batchId, unitCode, claimer));
@@ -52,9 +53,10 @@ contract BatchRegistryFuzzTest is Test {
     function testFuzz_commitRevealOrdering(uint8 blockDelta) public {
         bytes32 unitCode = keccak256("unit");
         (bytes32 root, bytes32[] memory proof) = _singleLeaf(unitCode);
-        bytes32 batchId = keccak256("batch-order");
+        bytes32 salt = keccak256("batch-order");
+        bytes32 batchId = registry.computeBatchId(registrant, salt);
         vm.prank(registrant);
-        registry.registerBatch(batchId, keccak256("meta"), root, 0);
+        registry.registerBatch(salt, keccak256("meta"), root, 0);
 
         bytes32 commitment = keccak256(abi.encode(batchId, unitCode, scanner));
         vm.roll(100);
@@ -80,9 +82,10 @@ contract BatchRegistryFuzzTest is Test {
         vm.assume(attacker != scanner && attacker != address(0));
         bytes32 unitCode = keccak256("unit-sender");
         (bytes32 root, bytes32[] memory proof) = _singleLeaf(unitCode);
-        bytes32 batchId = keccak256("batch-sender");
+        bytes32 salt = keccak256("batch-sender");
+        bytes32 batchId = registry.computeBatchId(registrant, salt);
         vm.prank(registrant);
-        registry.registerBatch(batchId, keccak256("meta"), root, 0);
+        registry.registerBatch(salt, keccak256("meta"), root, 0);
 
         bytes32 commitment = keccak256(abi.encode(batchId, unitCode, scanner));
         vm.prank(scanner);
