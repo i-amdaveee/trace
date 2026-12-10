@@ -1,55 +1,52 @@
-import { Package } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
-import { EmptyState } from "@/components/ui/empty-state";
+"use client";
 
-export default function MyBatchesPage() {
+import { useEffect, useMemo, useState } from "react";
+import { Package, Search } from "lucide-react";
+import { BatchCard } from "@/components/batch-card";
+import { FlowBackground } from "@/components/flow-background";
+import { EmptyState, Skeleton } from "@/components/ui";
+import { listBatches, type BatchRow } from "@/lib/batches";
+
+export default function BatchesPage() {
+  const [rows, setRows] = useState<BatchRow[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [q, setQ] = useState("");
+
+  useEffect(() => {
+    listBatches({ limit: 100 }).then(setRows).catch((e: Error) => setError(e.message));
+  }, []);
+
+  const shown = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return (rows ?? []).filter((b) => !t || [b.productName, b.producerName, b.category, b.batchId].some((v) => v.toLowerCase().includes(t)));
+  }, [rows, q]);
+
   return (
-    <section className="min-h-screen bg-surface p-4 sm:p-6">
-      <div className="max-w-2xl mx-auto">
-        <h1 className="font-display text-2xl font-bold mb-4">My batches</h1>
+    <div className="relative left-1/2 -mt-28 w-screen -translate-x-1/2">
+      <section className="relative isolate min-h-svh px-4 pt-32 pb-16">
+        <FlowBackground />
+        <div className="relative z-10 mx-auto max-w-2xl">
+          <h1 className="font-display text-5xl tracking-tight sm:text-6xl">Registered <em className="text-brand-700">batches</em></h1>
+          <p className="mt-2 max-w-md text-ink-600">Everything producers have registered on Trace. Open one to see its history.</p>
 
-        {/* New batch button */}
-        <Button variant="primary" className="w-full mb-4">
-          <Package className="h-5 w-5 mr-2" />New batch
-        </Button>
+          <label className="relative mt-6 block">
+            <span className="sr-only">Search batches</span>
+            <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-600" aria-hidden />
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by product, producer or code" className="h-12 w-full rounded-full border border-line bg-white/90 pl-11 pr-4 outline-none backdrop-blur focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500" />
+          </label>
 
-        {/* Filter chips */}
-        <div className="grid grid-cols-2 gap-2 mb-4">
-          <Button variant="secondary" className="text-sm">
-            All
-          </Button>
-          <Button variant="secondary" className="text-sm">
-            Active
-          </Button>
-          <Button variant="danger" className="text-sm">
-            Recalled
-          </Button>
-          <Button variant="secondary" className="text-sm">
-            Reported
-          </Button>
+          <div className="mt-6 space-y-3">
+            {error && <p role="alert" className="rounded-2xl bg-danger-100 p-4 text-sm text-danger-600">{error}</p>}
+            {!rows && !error && [0, 1, 2].map((i) => <Skeleton key={i} className="h-24 !bg-white/70" />)}
+            {rows && shown.length === 0 && (
+              <div className="rounded-[2rem] bg-white/90 p-6 backdrop-blur">
+                <EmptyState icon={Package} title={rows.length ? "No matches" : "No batches yet"} description={rows.length ? "Try a different search." : "Batches appear here after a producer registers them."} />
+              </div>
+            )}
+            {shown.map((b) => <BatchCard key={b.batchId} b={b} />)}
+          </div>
         </div>
-
-        {/* Batches grid */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {/* Batch card skeleton during loading */}
-          <Skeleton className="h-80 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
-          <Skeleton className="h-80 rounded-xl" />
-
-          {/* Empty state */}
-          {!true && (
-            <EmptyState
-              icon={Package}
-              title="No batches yet"
-              description="Register your first batch to get QR codes for your products."
-              buttonText="Register a batch"
-            />
-          )}
-        </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

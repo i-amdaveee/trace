@@ -8,7 +8,7 @@ import { Camera, Keyboard, Loader2 } from "lucide-react";
 import { FlowBackground } from "@/components/flow-background";
 import { ScanResultView } from "@/components/scan-result";
 import { Button } from "@/components/ui";
-import { demoResult, lookupBatch, parseScan, type ScanResult } from "@/lib/scan";
+import { demoResult, parseScan, runScan, type ScanResult } from "@/lib/scan";
 
 const Scanner = dynamic(() => import("@yudiel/react-qr-scanner").then((m) => m.Scanner), { ssr: false });
 
@@ -17,7 +17,10 @@ const tab =
 
 function ScanFlow() {
   const params = useSearchParams();
-  const [result, setResult] = useState<ScanResult | null>(null);
+  const [result, setResult] = useState<ScanResult | null>(() => {
+    const demo = params?.get("demo"); // development-only preview of each result screen
+    return demo && process.env.NODE_ENV !== "production" ? demoResult(demo) : null;
+  });
   const [busy, setBusy] = useState(false);
   const [code, setCode] = useState("");
   const [hint, setHint] = useState<string | null>(null);
@@ -32,20 +35,15 @@ function ScanFlow() {
     }
     setHint(null);
     setBusy(true);
-    setResult(await lookupBatch(target.batchId));
+    setResult(await runScan(target));
     setBusy(false);
   }, []);
 
   // Linked straight from a QR code (a link to /scan?batch=...), or a dev-only design preview.
   useEffect(() => {
-    const demo = params?.get("demo");
-    if (demo && process.env.NODE_ENV !== "production") {
-      const d = demoResult(demo);
-      if (d) setResult(d);
-      return;
-    }
+    if (params?.get("demo") && process.env.NODE_ENV !== "production") return;
     const batch = params?.get("batch") ?? params?.get("b");
-    if (batch) void check(window.location.href);
+    if (batch) void Promise.resolve().then(() => check(window.location.href)); // linked straight from a QR code
   }, [params, check]);
 
   const reset = () => {

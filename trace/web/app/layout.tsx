@@ -34,9 +34,9 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         >
           {STRINGS.skipToContent}
         </a>
-        <AppHeader />
         <EnvNotice names={missing} />
         <Providers privyReady={!missing.includes("NEXT_PUBLIC_PRIVY_APP_ID")}>
+          <AppHeader />
           <main id="main" className="mx-auto w-full max-w-3xl px-4 pt-28 pb-10">
             {children}
           </main>

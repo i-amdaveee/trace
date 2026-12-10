@@ -1,251 +1,323 @@
 "use client";
 
-import { useState } from "react";
-import { STRINGS } from "@/lib/strings";
-import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { Field } from "@/components/ui/field";
-import { Stepper } from "@/components/ui/stepper";
+import { Suspense, useMemo, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "motion/react";
+import { usePublicClient, useBalance, useWriteContract } from "wagmi";
+import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, Minus, PackagePlus, Plus, Printer, TriangleAlert } from "lucide-react";
+import type { Hex } from "viem";
+import { GlassCard, PageShell } from "@/components/page-shell";
+import { QrCode } from "@/components/qr-code";
+import { Button, buttonClass, Field } from "@/components/ui";
+import { batchRegistryAbi, computeBatchId, EXPLORER, registryAddress } from "@/lib/chain";
+import { saveCodes } from "@/lib/device";
+import { shortAddr } from "@/lib/format";
+import { hashMetadata, validateMetadata, type BatchMetadata } from "@/lib/metadata";
+import { buildBatchTree, generateSalt, generateUnitCodes, MAX_UNITS, unitLink } from "@/lib/units";
+import { friendlyTxError } from "@/lib/tx-error";
+import { useAuth } from "@/lib/use-auth";
+import { DEV } from "@/lib/demo";
+import { useSearchParams } from "next/navigation";
+
+const CATEGORIES = ["Food & Drink", "Personal Care", "Household", "Health", "Electronics", "Clothing", "Other"];
+const FAUCET = "https://www.alchemy.com/faucets/base-sepolia";
+const STEPS = ["Product", "Units", "Review"];
+const isFuture = (day: string) => new Date(`${day}T23:59:59`).getTime() > Date.now();
+const tomorrow = () => new Date(Date.now() + 86400000).toISOString().slice(0, 10);
+
+type Done = { batchId: Hex; codes: Hex[]; meta: BatchMetadata; txHash: Hex; saved: "saving" | "saved" | "failed"; leaves: Hex[] };
+
+function RegisterInner() {
+  const auth = useAuth();
+  const search = useSearchParams();
+  const preview = DEV && search?.get("preview") === "1"; // development-only design preview
+  const { ready, login } = auth;
+  const authenticated = auth.authenticated || preview;
+  const address = auth.address ?? (preview ? ("0x71C7656EC7ab88b098defB751B7401B5f6d8976F" as const) : undefined);
+  const publicClient = usePublicClient();
+  const { writeContractAsync } = useWriteContract();
+  const { data: balance } = useBalance({ address });
+  const registry = registryAddress();
+
+  const [step, setStep] = useState(0);
+  const [m, setM] = useState({ productName: "", category: "", description: "", producerName: "" });
+  const [units, setUnits] = useState(24);
+  const [expiry, setExpiry] = useState("");
+  const [stage, setStage] = useState<null | 0 | 1 | 2>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [minDate] = useState(tomorrow);
+
+  const meta: BatchMetadata = useMemo(() => ({ ...m, photo: null }), [m]);
+  const stepError = useMemo(() => {
+    if (step === 0) return validateMetadata(meta);
+    if (step === 1) {
+      if (!Number.isInteger(units) || units < 1 || units > MAX_UNITS) return `Choose between 1 and ${MAX_UNITS} units.`;
+      if (expiry && !isFuture(expiry)) return "The expiry date must be in the future.";
+    }
+    return null;
+  }, [step, meta, units, expiry]);
+
+  const noFunds = balance !== undefined && balance.value === 0n;
+  const working = stage !== null;
+
+  async function saveDetails(d: Pick<Done, "batchId" | "txHash" | "leaves" | "meta">) {
+    setDone((cur) => (cur ? { ...cur, saved: "saving" } : cur));
+    try {
+      const res = await fetch("/api/batches", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ batchId: d.batchId, metadata: d.meta, leaves: d.leaves, txHash: d.txHash }),
+      });
+      setDone((cur) => (cur ? { ...cur, saved: res.ok ? "saved" : "failed" } : cur));
+    } catch {
+      setDone((cur) => (cur ? { ...cur, saved: "failed" } : cur));
+    }
+  }
+
+  async function register() {
+    if (!registry || !address || !publicClient) return;
+    setError(null);
+    try {
+      setStage(0);
+      const salt = generateSalt();
+      const codes = generateUnitCodes(units);
+      const { leaves, root } = buildBatchTree(codes);
+      const expirySec = expiry ? BigInt(Math.floor(new Date(`${expiry}T23:59:59`).getTime() / 1000)) : 0n;
+
+      setStage(1);
+      const txHash = await writeContractAsync({
+        address: registry,
+        abi: batchRegistryAbi,
+        functionName: "registerBatch",
+        args: [salt, hashMetadata(meta), root, expirySec],
+      });
+      await publicClient.waitForTransactionReceipt({ hash: txHash });
+      const batchId = computeBatchId(address, salt);
+
+      // Keep the codes safe first: they exist nowhere else.
+      saveCodes(batchId, { productName: meta.productName, codes, origin: window.location.origin });
+      const d: Done = { batchId, codes, meta, txHash, leaves, saved: "saving" };
+      setDone(d);
+      setStage(2);
+      await saveDetails(d);
+    } catch (e) {
+      setError(friendlyTxError(e, "Something went wrong while registering. Nothing was lost; please try again."));
+    } finally {
+      setStage(null);
+    }
+  }
+
+  function downloadCsv() {
+    if (!done) return;
+    const rows = ["unit,link", ...done.codes.map((c, i) => `${i + 1},${unitLink(window.location.origin, done.batchId, c)}`)];
+    const url = URL.createObjectURL(new Blob([rows.join("\n")], { type: "text/csv" }));
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `trace-${done.meta.productName.replace(/\W+/g, "-").toLowerCase()}-codes.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  /* ---------- gates ---------- */
+  if (!ready) return <Shell><Spinner label="Loading…" /></Shell>;
+  if (!authenticated) {
+    return (
+      <Shell>
+        <div className="text-center">
+          <PackagePlus className="mx-auto mb-4 h-10 w-10 text-brand-700" aria-hidden />
+          <h1 className="font-display text-4xl tracking-tight">Register a <em className="text-brand-700">batch</em></h1>
+          <p className="mx-auto mt-3 max-w-xs text-ink-600">Sign in with your email or phone to register products and make QR codes for them.</p>
+          <Button className="mt-6 w-full" onClick={() => login()}>Sign in to continue</Button>
+        </div>
+      </Shell>
+    );
+  }
+
+  /* ---------- finished ---------- */
+  if (done) {
+    return (
+      <Shell wide>
+        <div className="text-center">
+          <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-success-100 text-success-600"><Check className="h-7 w-7" aria-hidden /></span>
+          <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Batch <em className="text-brand-700">registered</em></h1>
+          <p className="mx-auto mt-2 max-w-md text-ink-600">{done.meta.productName} now has {done.codes.length} unique codes. Each QR code works for one unit.</p>
+        </div>
+
+        <div role="alert" className="mt-6 flex gap-3 rounded-2xl bg-accent-100 p-4 text-sm">
+          <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-warning-700" aria-hidden />
+          <p><strong>Save these codes now.</strong> They&apos;re shown once and aren&apos;t stored on our side. Print or download them before you leave.</p>
+        </div>
+
+        {done.saved === "failed" && (
+          <div role="alert" className="mt-3 flex items-center justify-between gap-3 rounded-2xl bg-danger-100 p-4 text-sm text-danger-600">
+            <span>The batch is registered, but we couldn&apos;t save its details yet. Your codes are safe.</span>
+            <button className="shrink-0 font-semibold underline" onClick={() => saveDetails(done)}>Try again</button>
+          </div>
+        )}
+        {done.saved === "saving" && <p className="mt-3 text-center text-sm text-ink-600">Saving product details…</p>}
+
+        <ul className="mt-6 grid grid-cols-3 gap-3 sm:grid-cols-4">
+          {done.codes.slice(0, 8).map((c, i) => (
+            <li key={c} className="rounded-2xl bg-white p-2 shadow-sm ring-1 ring-line">
+              <QrCode value={unitLink(window.location.origin, done.batchId, c)} label={`Unit ${i + 1} QR code`} />
+              <p className="mt-1 text-center text-[11px] font-semibold text-ink-600">Unit {i + 1}</p>
+            </li>
+          ))}
+        </ul>
+        {done.codes.length > 8 && <p className="mt-2 text-center text-xs text-ink-600">…and {done.codes.length - 8} more on the printed sheet</p>}
+
+        <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:justify-center">
+          <Link href={`/print-qr-sheet?batch=${done.batchId}`} className={buttonClass("primary")}><Printer className="h-4 w-4" aria-hidden /> Print QR sheet</Link>
+          <button onClick={downloadCsv} className={buttonClass("secondary")}><Download className="h-4 w-4" aria-hidden /> Download codes</button>
+        </div>
+        <p className="mt-5 text-center text-sm">
+          <Link href={`/batch/${done.batchId}`} className="font-semibold text-brand-700 underline">View this batch</Link>
+          <span className="mx-2 text-ink-600">·</span>
+          <a href={`${EXPLORER}/tx/${done.txHash}`} target="_blank" rel="noreferrer" className="text-ink-600 underline">See the record</a>
+        </p>
+      </Shell>
+    );
+  }
+
+  /* ---------- working ---------- */
+  if (working) {
+    const labels = ["Creating secret codes", "Registering on the chain", "Saving product details"];
+    return (
+      <Shell>
+        <h1 className="font-display text-center text-4xl tracking-tight">Registering…</h1>
+        <p className="mx-auto mt-2 max-w-xs text-center text-sm text-ink-600">If a window opens asking you to confirm, approve it. This takes a few seconds.</p>
+        <ol className="mt-6 space-y-3">
+          {labels.map((l, i) => (
+            <li key={l} className={`flex items-center gap-3 rounded-2xl px-4 py-3 ${i === stage ? "bg-brand-100" : "bg-muted/60"}`}>
+              {i < (stage ?? 0) ? <Check className="h-5 w-5 text-success-600" aria-hidden /> : i === stage ? <Loader2 className="h-5 w-5 animate-spin text-brand-700" aria-hidden /> : <span className="h-5 w-5 rounded-full border border-line" />}
+              <span className={i > (stage ?? 0) ? "text-ink-600" : "font-medium"}>{l}</span>
+            </li>
+          ))}
+        </ol>
+      </Shell>
+    );
+  }
+
+  /* ---------- form ---------- */
+  return (
+    <Shell wide>
+      <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Register a <em className="text-brand-700">batch</em></h1>
+      <ol className="mt-5 flex gap-2" aria-label="Progress">
+        {STEPS.map((s, i) => (
+          <li key={s} className="flex-1">
+            <div className={`h-1.5 rounded-full transition-colors duration-500 ${i <= step ? "bg-brand-900" : "bg-line"}`} />
+            <p className={`mt-1.5 text-xs font-semibold ${i === step ? "text-ink-900" : "text-ink-600"}`}>{i + 1}. {s}</p>
+          </li>
+        ))}
+      </ol>
+
+      <AnimatePresence mode="wait">
+        <motion.div key={step} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.3 }} className="mt-6 space-y-4">
+          {step === 0 && (
+            <>
+              <Field label="Product name" placeholder="e.g. Highland Honey, 500g" value={m.productName} maxChars={80} onChange={(e) => setM({ ...m, productName: e.target.value })} />
+              <label className="block text-[14px] font-semibold">
+                Category
+                <select value={m.category} onChange={(e) => setM({ ...m, category: e.target.value })} className="mt-2 block h-12 w-full rounded-xl border border-line bg-white px-3 font-normal outline-none focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500">
+                  <option value="">Choose one</option>
+                  {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
+                </select>
+              </label>
+              <Field label="Producer or brand" placeholder="e.g. Mara Apiaries" value={m.producerName} maxChars={80} onChange={(e) => setM({ ...m, producerName: e.target.value })} />
+              <Field label="Description (optional)" textarea placeholder="What should a buyer know? Origin, harvest, ingredients…" value={m.description} maxChars={400} onChange={(e) => setM({ ...m, description: e.target.value })} />
+            </>
+          )}
+          {step === 1 && (
+            <>
+              <div>
+                <p className="text-[14px] font-semibold">How many units are in this batch?</p>
+                <div className="mt-2 flex items-center gap-3">
+                  <button type="button" aria-label="Fewer units" onClick={() => setUnits((u) => Math.max(1, (Number.isFinite(u) ? u : 1) - 1))} className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-white hover:bg-brand-100"><Minus className="h-4 w-4" /></button>
+                  <input inputMode="numeric" aria-label="Number of units" value={Number.isNaN(units) ? "" : units} onChange={(e) => setUnits(e.target.value === "" ? NaN : Number(e.target.value.replace(/\D/g, "")))} className="h-12 w-24 rounded-full border border-line bg-white text-center text-lg font-semibold outline-none focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500" />
+                  <button type="button" aria-label="More units" onClick={() => setUnits((u) => Math.min(MAX_UNITS, (Number.isFinite(u) ? u : 0) + 1))} className="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-white hover:bg-brand-100"><Plus className="h-4 w-4" /></button>
+                </div>
+                <p className="mt-2 text-sm text-ink-600">Each unit gets its own QR code. Up to {MAX_UNITS} per batch.</p>
+              </div>
+              <label className="block text-[14px] font-semibold">
+                Expiry date (optional)
+                <input type="date" value={expiry} min={minDate} onChange={(e) => setExpiry(e.target.value)} className="mt-2 block h-12 w-full rounded-xl border border-line bg-white px-3 font-normal outline-none focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500" />
+                <span className="mt-1 block text-sm font-normal text-ink-600">After this date the batch shows as expired. Leave blank for none.</span>
+              </label>
+            </>
+          )}
+          {step === 2 && (
+            <>
+              <dl className="space-y-3 rounded-3xl bg-brand-100/60 p-5 text-sm">
+                <Row k="Product" v={m.productName} />
+                <Row k="Category" v={m.category} />
+                <Row k="Producer" v={m.producerName} />
+                {m.description && <Row k="Description" v={m.description} />}
+                <Row k="Units" v={String(units)} />
+                <Row k="Expires" v={expiry ? new Date(`${expiry}T00:00:00`).toLocaleDateString(undefined, { dateStyle: "medium" }) : "Never"} />
+              </dl>
+
+              <div className="rounded-2xl border border-line bg-white p-4 text-sm">
+                <p className="text-xs font-semibold uppercase tracking-wide text-ink-600">Your wallet (test network)</p>
+                <div className="mt-1 flex items-center justify-between gap-2">
+                  <code className="break-all font-mono text-[13px]">{address ? shortAddr(address) : "…"}</code>
+                  {address && (
+                    <button type="button" className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100" onClick={async () => { await navigator.clipboard?.writeText(address).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
+                      <Copy className="h-3.5 w-3.5" aria-hidden /> {copied ? "Copied" : "Copy"}
+                    </button>
+                  )}
+                </div>
+                {noFunds && (
+                  <p className="mt-2 text-warning-700">This wallet has no test ETH, so it can&apos;t pay the small network fee yet. <a className="font-semibold underline" href={FAUCET} target="_blank" rel="noreferrer">Get free test ETH</a> using the address above.</p>
+                )}
+              </div>
+
+              {!registry && (
+                <div role="status" className="flex gap-3 rounded-2xl bg-neutral-100 p-4 text-sm text-ink-600">
+                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden />
+                  <p>Registration switches on once the contract address is set (<code>NEXT_PUBLIC_BATCH_REGISTRY_ADDRESS</code>). You can fill everything in until then.</p>
+                </div>
+              )}
+            </>
+          )}
+        </motion.div>
+      </AnimatePresence>
+
+      {(error || stepError) && (
+        <p role="alert" className="mt-4 text-sm text-danger-600">{error ?? (step === 2 ? null : stepError)}</p>
+      )}
+
+      <div className="mt-6 flex items-center justify-between gap-3">
+        <button type="button" disabled={step === 0} onClick={() => { setError(null); setStep((s) => s - 1); }} className={`${buttonClass("ghost")} disabled:invisible`}><ArrowLeft className="h-4 w-4" aria-hidden /> Back</button>
+        {step < 2 ? (
+          <Button disabled={!!stepError} onClick={() => setStep((s) => s + 1)}>Continue <ArrowRight className="h-4 w-4" aria-hidden /></Button>
+        ) : (
+          <Button variant="accent" disabled={!registry || !address} onClick={register}>Register batch</Button>
+        )}
+      </div>
+    </Shell>
+  );
+}
+
+function Shell({ children, wide = false }: { children: React.ReactNode; wide?: boolean }) {
+  return (
+    <PageShell width={wide ? "max-w-xl" : "max-w-md"}>
+      <GlassCard>{children}</GlassCard>
+    </PageShell>
+  );
+}
+function Spinner({ label }: { label: string }) {
+  return <div className="flex flex-col items-center gap-3 py-10 text-ink-600"><Loader2 className="h-7 w-7 animate-spin text-brand-700" aria-hidden /><p>{label}</p></div>;
+}
+function Row({ k, v }: { k: string; v: string }) {
+  return <div className="flex justify-between gap-4"><dt className="text-ink-600">{k}</dt><dd className="text-right font-medium">{v}</dd></div>;
+}
 
 export default function RegisterPage() {
-  const [step, setStep] = useState(1);
-  const [values, setValues] = useState({
-    productName: "",
-    category: "",
-    description: "",
-    producerName: "",
-    photo: null,
-    numUnits: "",
-    expiry: "",
-  });
-
-  const steps = [
-    {
-      title: "Product details",
-      fields: [
-        { name: "productName", type: "text", label: "Product name", placeholder: "e.g. Organic Coffee" },
-        { name: "category", type: "select", label: "Category", options: ["Food & Beverage", "Personal Care", "Household"], placeholder: "Select category" },
-        { name: "description", type: "textarea", label: "Description", placeholder: "e.g. Single origin, harvested 2024" },
-        { name: "producerName", type: "text", label: "Producer name", placeholder: "e.g. Joe's Coffee Farm" },
-        { name: "photo", type: "photo", label: "Photo", placeholder: "Add a photo" },
-      ],
-    },
-    {
-      title: "Units and expiry",
-      fields: [
-        { name: "numUnits", type: "number", label: "Number of units", placeholder: "1 to 200", helper: "How many packs are in this batch?" },
-        { name: "expiry", type: "date", label: "Expiry date", helper: "Batch expires on this date" },
-      ],
-    },
-    {
-      title: "Check and register",
-      fields: [],
-    },
-  ];
-
-  const handleContinue = () => {
-    setStep((s) => Math.min(s + 1, 3));
-  };
-
-  const handleBack = () => {
-    setStep((s) => Math.max(s - 1, 1));
-  };
-
-  const currentStep = steps[step - 1];
-
   return (
-    <section className="min-h-screen bg-surface p-4 sm:p-6">
-      <div className="max-w-2xl mx-auto">
-        {/* Progress bar */}
-        <div className="border border-brand-700 rounded-track h-1.5 track-brand-700/20">
-          <div
-            className="grid-flow flow-row rounded-xl bg-brand-900 h-full w-1/3 transition-all duration-300"
-            style={{ width: `${100 / 3}%` }}
-          />
-        </div>
-        <p className="text-[12px] text-ink-600 sm:text-sm sm:mt-1">Step {step} of 3</p>
-
-        <h2 className="font-display text-xl font-semibold mb-4">Register a batch</h2>
-
-        <Stepper
-          current={step}
-          steps={["Product details", "Units and expiry", "Check and register"]}
-        />
-
-        {/* Step content */}
-        <div className="mt-6">
-          {step === 1 && (
-            <div>
-              <h3 className="font-display text-base font-medium mb-3">Product details</h3>
-
-              <Field
-                label="Product name"
-               
-                placeholder="e.g. Organic Coffee"
-                value={values.productName}
-                onChange={(e) =>
-                  setValues({ ...values, productName: e.target.value })
-                }
-              />
-
-              <Field
-                label="Category"
-               
-                placeholder={values.category || "Select category"}
-                value={values.category}
-                onChange={(e) =>
-                  setValues({ ...values, category: e.target.value })
-                }
-              >
-                <option value="">Select category</option>
-                <option value="Food & Beverage">Food & Beverage</option>
-                <option value="Personal Care">Personal Care</option>
-                <option value="Household">Household</option>
-              </Field>
-
-              <Field
-                label="Description"
-               
-                placeholder="e.g. Single origin, harvested 2024"
-                value={values.description}
-                onChange={(e) =>
-                  setValues({ ...values, description: e.target.value })
-                }
-              />
-
-              <Field
-                label="Producer name"
-               
-                placeholder="e.g. Joe's Coffee Farm"
-                value={values.producerName}
-                onChange={(e) =>
-                  setValues({ ...values, producerName: e.target.value })
-                }
-              />
-
-              <div className="mt-4">
-                <label className="text-[14px] font-medium text-ink-900 mb-1">
-                  Photo
-                </label>
-                <div
-                  className="dashed border-1.5 border-brand-600 rounded-xl p-4 text-center cursor-pointer hover:bg-brand-50 transition-colors"
-                  style={{ minHeight: 160 }}
-                >
-                  <svg
-                    className="h-5 w-5 mx-auto text-brand-500"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M19 14c0 1-1 2-2 2H7l-4 4L2 22l4-4H5c1 0 2-1 2-2V14z" />
-                  </svg>
-                  <span className="block ml-2">Add a photo</span>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {step === 2 && (
-            <div>
-              <h3 className="font-display text-base font-medium mb-3">Units and expiry</h3>
-
-              <Field
-                label="Number of units"
-               
-                type="number"
-                min={1}
-                max={200}
-                placeholder="1 to 200"
-                helper={values.numUnits ? `${values.numUnits} units selected` : "How many packs are in this batch?"}
-                value={values.numUnits}
-                onChange={(e) =>
-                  setValues({ ...values, numUnits: e.target.value })
-                }
-              />
-
-              <Field
-                label="Expiry date"
-               
-                type="date"
-                value={values.expiry}
-                onChange={(e) =>
-                  setValues({ ...values, expiry: e.target.value })
-                }
-                helper={values.expiry ? `Expires: ${values.expiry}` : "Batch expires on this date"}
-              />
-            </div>
-          )}
-
-          {step === 3 && (
-            <div>
-              <h3 className="font-display text-base font-medium mb-3">Check and register</h3>
-
-              <Card>
-                {/* Summary of answers */}
-                <p className="font-body text-ink-600 mb-4">
-                  <strong>Product name:</strong> {values.productName}
-                </p>
-                <p className="font-body text-ink-600 mb-2">
-                  <strong>Category:</strong> {values.category || "Not selected"}
-                </p>
-                <p className="font-body text-ink-600 mb-2">
-                  <strong>Description:</strong> {values.description || "Not provided"}
-                </p>
-                <p className="font-body text-ink-600 mb-2">
-                  <strong>Producer name:</strong> {values.producerName || "Not provided"}
-                </p>
-              </Card>
-
-              <div className="mt-4">
-                <Button variant="primary" onClick={handleContinue}>
-                  Register batch
-                </Button>
-                <Button variant="ghost" onClick={handleBack}>
-                  Back
-                </Button>
-              </div>
-            </div>
-          )}
-
-          {/* Success screen after register */}
-          {step === 4 && (
-            <div className="bg-success-10 border border-success/20 rounded-2xl p-8 text-center">
-              <div className="w-20 h-20 mx-auto rounded-full bg-success-100">
-                <svg
-                  className="w-8 h-8 text-success-600"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M12 2L2 7l10 5 10-5-10-5z" />
-                  <path d="M2 17l10 5 10-5H2z" />
-                </svg>
-              </div>
-              <h1 className="font-display text-2xl font-bold mb-2">Batch registered</h1>
-              <p className="font-body text-ink-600 mb-6">
-                Download your QR sheet now. For safety, the codes are not saved anywhere else.
-              </p>
-              <div className="grid grid-cols-2 gap-4">
-                <Button variant="accent" className="justify-center">
-                  <svg
-                    className="h-5 w-5 mr-2"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
-                    aria-hidden="true"
-                  >
-                    <path d="M21 15v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V15M12 3v3l4 4v6l-4 4V7l4-4V3zm0 16v-3a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v3M6.5 5.25L5 8.75l1.5 3.5h10l1.5-3.5H5z" />
-                  </svg>
-                  Download QR sheet
-                </Button>
-                <Button variant="secondary" className="justify-center">
-                  View batch
-                </Button>
-              </div>
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
+    <Suspense>
+      <RegisterInner />
+    </Suspense>
   );
 }
