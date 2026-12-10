@@ -45,7 +45,11 @@ export type BatchInfo = {
 };
 
 export type ScanResult =
-  | { status: "verified"; batch: BatchInfo }
+  | { status: "verified"; batch: BatchInfo; note?: string }
+  | { status: "claimed"; batch: BatchInfo; txHash?: string }
+  | { status: "already_claimed"; batch: BatchInfo; claimedAt?: number }
+  | { status: "invalid_code"; batch: BatchInfo }
+  | { status: "recalled"; batch: BatchInfo }
   | { status: "reported"; batch: BatchInfo }
   | { status: "expired"; batch: BatchInfo }
   | { status: "not_found" }
@@ -58,7 +62,7 @@ export async function lookupBatch(batchId: string): Promise<ScanResult> {
   const id = batchId.toLowerCase();
   const { data, error } = await supabase
     .from("batch_metadata")
-    .select("batch_id,product_name,category,description,producer_name,current_holder,num_units,expiry,created_at")
+    .select("batch_id,product_name,category,description,producer_name,current_holder,num_units,expiry,created_at,status")
     .eq("batch_id", id)
     .maybeSingle();
 
@@ -80,9 +84,39 @@ export async function lookupBatch(batchId: string): Promise<ScanResult> {
     flagCount: flags?.flag_count ?? 0,
   };
 
+  if (data.status === "recalled") return { status: "recalled", batch };
   if (batch.expiry > 0 && batch.expiry * 1000 < Date.now()) return { status: "expired", batch };
   if (batch.flagCount >= FLAG_WARNING_THRESHOLD) return { status: "reported", batch };
   return { status: "verified", batch };
+}
+
+/**
+ * Full scan: look the batch up, and if the code includes a unit code, claim that unit.
+ * First scan of a unit = genuine. A second scan of the same code = warning (it may be a copy).
+ */
+export async function runScan(target: ScanTarget): Promise<ScanResult> {
+  const info = await lookupBatch(target.batchId);
+  if (!target.unitCode || info.status !== "verified") return info;
+
+  try {
+    const res = await fetch("/api/claim", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ batchId: target.batchId, unitCode: target.unitCode }),
+    });
+    const out = (await res.json().catch(() => ({}))) as { status?: string; txHash?: string; claimedAt?: number; message?: string };
+    switch (out.status) {
+      case "claimed": return { status: "claimed", batch: info.batch, txHash: out.txHash };
+      case "already_claimed": return { status: "already_claimed", batch: info.batch, claimedAt: out.claimedAt };
+      case "invalid_code": return { status: "invalid_code", batch: info.batch };
+      case "recalled": return { status: "recalled", batch: info.batch };
+      case "expired": return { status: "expired", batch: info.batch };
+      case "not_configured": return { ...info, note: "Unit checks aren't switched on yet, so we could only confirm the batch." };
+      default: return { ...info, note: out.message ?? "We couldn't check this exact unit just now. Please try again." };
+    }
+  } catch {
+    return { ...info, note: "We couldn't check this exact unit just now. Please try again." };
+  }
 }
 
 /** Sample data for design review in development only (/scan?demo=verified). */
@@ -104,6 +138,10 @@ export function demoResult(kind: string): ScanResult | null {
     case "reported": return { status: "reported", batch: { ...batch, flagCount: 4 } };
     case "expired": return { status: "expired", batch: { ...batch, expiry: Math.floor(Date.now() / 1000) - 86400 * 30 } };
     case "not_found": return { status: "not_found" };
+    case "claimed": return { status: "claimed", batch };
+    case "already_claimed": return { status: "already_claimed", batch, claimedAt: Math.floor(Date.now() / 1000) - 3600 * 5 };
+    case "invalid_code": return { status: "invalid_code", batch };
+    case "recalled": return { status: "recalled", batch };
     default: return null;
   }
 }

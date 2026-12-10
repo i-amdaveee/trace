@@ -1,162 +1,126 @@
 "use client";
 
-import { useParams, usePathname, useRouter } from "next/navigation";
-import { useState, useEffect } from "react";
-import { useAccount, useClient } from "wagmi";
-import { supabase } from "@/lib/supabase";
-import { STRINGS } from "@/lib/strings";
+import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { ArrowLeft, ExternalLink, Flag, PackageSearch } from "lucide-react";
+import { BatchActions } from "@/components/batch-actions";
+import { FlowBackground } from "@/components/flow-background";
+import { Badge, buttonClass, Skeleton } from "@/components/ui";
+import { derivedStatus, getBatch, STATUS_LABEL, type BatchRow, type TransferRow } from "@/lib/batches";
+import { EXPLORER } from "@/lib/chain";
+import { fmtDate, shortAddr, shortId } from "@/lib/format";
+import { DEV, demoBatch, demoTransfers } from "@/lib/demo";
 
-interface BatchDetail {
-  batchId: string;
-  productName: string;
-  category: string;
-  description: string;
-  producerName: string;
-  registrant: string;
-  currentHolder: string;
-  metadataHash: string;
-  expiry: number;
-  status: "none" | "active" | "recalled";
-  flagCount: number;
-}
-
-interface HolderEntry {
-  holder: string;
-  role: string;
-  timestamp: string;
-}
+type Loaded = { batch: BatchRow; transfers: TransferRow[] } | null;
 
 export default function BatchDetailPage() {
-  const params = useParams<{ batchId: string }>();
-  const batchId = params?.batchId ?? "";
-  const { address } = useAccount();
-
-  const [batch, setBatch] = useState<BatchDetail | null>(null);
-  const [holders, setHolders] = useState<HolderEntry[]>([]);
+  const batchId = useParams<{ batchId: string }>()?.batchId ?? "";
+  const isDemo = DEV && batchId === "demo";
+  const [data, setData] = useState<Loaded | undefined>(isDemo ? { batch: demoBatch, transfers: demoTransfers } : undefined);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!batchId) return;
-
-    const loadBatch = async () => {
-      try {
-        const { data, error: supaError } = await supabase
-          .from("batch_metadata")
-          .select("*")
-          .eq("batch_id", batchId)
-          .single();
-
-        if (supaError) throw supaError;
-
-        setBatch({
-          batchId,
-          productName: data.product_name || "Unnamed Batch",
-          category: data.category || "-",
-          description: data.description || "",
-          producerName: data.producer_name || address || "---",
-          registrant: data.producer_name || address || "---",
-          currentHolder: data.producer_name || address || "---",
-          metadataHash: data.metadata_hash || "---",
-          expiry: data.expiry || 0,
-          status: data.expiry && data.expiry > Math.floor(Date.now() / 1000) ? "active" : "recalled",
-          flagCount: data.flag_count || 0,
-        });
-
-        // Fetch holders timeline
-        const { data: transferData, error: transferError } = await supabase
-          .from("transfers")
-          .select("*")
-          .eq("batch_id", batchId)
-          .order("created_at", { ascending: true });
-
-        if (transferError) throw transferError;
-
-        const holderEntries: HolderEntry[] = [];
-        if (data.producer_name) {
-          holderEntries.push({
-            holder: data.producer_name,
-            role: "registrant",
-            timestamp: "Batch creation",
-          });
-        }
-        if (address) {
-          holderEntries.push({
-            holder: address,
-            role: "current_holder",
-            timestamp: "Current holder",
-          });
-        }
-        (transferData || []).forEach((t: any) => {
-          holderEntries.push({
-            holder: t.to?.toString() || t.from?.toString() || "---",
-            role: "transferee",
-            timestamp: t.created_at ? new Date(t.created_at).toLocaleDateString() : "Unknown",
-          });
-        });
-
-        setHolders(holderEntries);
-      } catch (err: any) {
-        console.error(err);
-        setError("Failed to load batch details.");
-      }
-    };
-
-    loadBatch();
-  }, [batchId]);
-
-  if (error) {
-    return <div className="p-8"><p className="text-error">{error}</p></div>;
-  }
-
-  if (!batch) {
-    return <div className="p-8">{STRINGS.landingPitch}<p>Batch not found.</p></div>;
-  }
-
-  // Determine button text based on status/role
-  let actionText = "";
-  if (batch.status === "active" && batch.registrant === address) {
-    actionText = "You are the registrant - you can recall this batch";
-  } else if (batch.status === "active" && batch.currentHolder === address) {
-    actionText = "You are the current holder - you can propose transfer";
-  }
+  const load = useCallback(() => {
+    if (isDemo) return;
+    getBatch(batchId).then(setData).catch((e: Error) => setError(e.message));
+  }, [batchId, isDemo]);
+  useEffect(load, [load]);
 
   return (
-    <div className="p-6">
-      <h2 className="font-display text-xl font-bold mb-4">
-        {batch.productName} · {batch.batchId}
-      </h2>
+    <div className="relative left-1/2 -mt-28 w-screen -translate-x-1/2">
+      <section className="relative isolate min-h-svh px-4 pt-32 pb-16">
+        <FlowBackground />
+        <div className="relative z-10 mx-auto max-w-2xl space-y-4">
+          <Link href="/batches" className="inline-flex items-center gap-1 text-sm font-semibold text-brand-900 hover:underline"><ArrowLeft className="h-4 w-4" aria-hidden /> All batches</Link>
 
-      <p className="text-muted-foreground mb-2"><strong>Category:</strong> {batch.category}</p>
-      <p className="text-muted-foreground mb-2"><strong>Description:</strong> {batch.description}</p>
-      <p className="text-muted-foreground mb-2"><strong>Producer:</strong> {batch.producerName}</p>
-      <p className="text-muted-foreground mb-2"><strong>Current holder:</strong> {batch.currentHolder}</p>
-      <p className="text-muted-foreground mb-2">
-        <strong>Expiry:</strong> {batch.expiry ? new Date(batch.expiry * 1000).toLocaleDateString() : "No expiry"}
-      </p>
-      <p className="text-muted-foreground mb-2"><strong>Status:</strong> {batch.status}</p>
-      <p className="text-muted-foreground mb-2"><strong>Flags:</strong> {batch.flagCount}</p>
+          {error && <p role="alert" className="rounded-2xl bg-danger-100 p-4 text-sm text-danger-600">{error}</p>}
+          {data === undefined && !error && <Skeleton className="h-64 !bg-white/70" />}
+          {data === null && (
+            <div className="rounded-[2rem] bg-white/90 p-8 text-center backdrop-blur">
+              <PackageSearch className="mx-auto mb-3 h-10 w-10 text-ink-600" aria-hidden />
+              <h1 className="font-display text-3xl">We can&apos;t find this batch</h1>
+              <p className="mt-2 text-sm text-ink-600">It may not be registered, or the code may have a typo.</p>
+              <Link href="/scan" className={`${buttonClass("primary")} mt-5`}>Scan a product</Link>
+            </div>
+          )}
 
-      <h3 className="font-semibold text-sm mt-6 mb-3">Holder Timeline</h3>
-      {holders.length > 0 ? (
-        <ol className="text-sm space-y-1">
-          {holders.map((h, i) => (
-            <li key={i} className="flex items-baseline">
-              <span
-                className="w-2 h-2 rounded mr-2 flex-shrink-0"
-                style={{ background: h.role === "registrant" ? "text-primary" : h.role === "current_holder" ? "text-success" : "text-muted-foreground" }}
-              />
-              <span>
-                <strong>{h.holder?.slice(0, 6) + "..." || "Unknown"}</strong>
-                <span className="text-xs text-muted-foreground ml-2">({h.timestamp})</span>
-              </span>
-            </li>
+          {data && <Detail {...data} onChanged={load} />}
+        </div>
+      </section>
+    </div>
+  );
+}
+
+function Detail({ batch, transfers, onChanged }: { batch: BatchRow; transfers: TransferRow[]; onChanged: () => void }) {
+  const s = derivedStatus(batch);
+  return (
+    <>
+      <div className="rounded-[2rem] bg-white/90 p-6 shadow-[0_30px_80px_-30px_rgba(15,61,46,0.35)] backdrop-blur sm:p-8">
+        <Badge variant={s}>{STATUS_LABEL[s]}</Badge>
+        <h1 className="font-display mt-3 text-4xl leading-tight tracking-tight sm:text-5xl">{batch.productName}</h1>
+        <p className="mt-1 text-ink-600">by {batch.producerName}</p>
+        {batch.description && <p className="mt-4 max-w-prose">{batch.description}</p>}
+
+        <dl className="mt-6 grid grid-cols-2 gap-4 rounded-3xl bg-brand-100/60 p-5 text-sm sm:grid-cols-4">
+          <Fact k="Category" v={batch.category} />
+          <Fact k="Units" v={String(batch.numUnits)} />
+          <Fact k="Registered" v={fmtDate(batch.createdAt)} />
+          <Fact k="Expires" v={batch.expiry > 0 ? fmtDate(batch.expiry) : "Never"} />
+        </dl>
+
+        {batch.flagCount > 0 && (
+          <p className="mt-4 flex items-center gap-2 rounded-2xl bg-warning-100 px-4 py-3 text-sm text-warning-700">
+            <Flag className="h-4 w-4 shrink-0" aria-hidden /> {batch.flagCount} {batch.flagCount === 1 ? "report" : "reports"} from different devices.
+          </p>
+        )}
+        <div className="mt-5 flex flex-wrap items-center gap-3 text-sm">
+          <Link href={`/scan?batch=${batch.batchId}`} className={buttonClass("secondary")}>Check this batch</Link>
+          <Link href={`/report-fake?batch=${batch.batchId}`} className="font-semibold text-brand-700 underline">Report a problem</Link>
+        </div>
+      </div>
+
+      <BatchActions batch={batch} transfers={transfers} onChanged={onChanged} />
+
+      <div className="rounded-3xl bg-white/90 p-6 shadow-sm ring-1 ring-line backdrop-blur">
+        <h2 className="font-display text-2xl">Custody trail</h2>
+        <ol className="mt-4 space-y-0">
+          <Step title="Registered" who={batch.registrant} when={fmtDate(batch.createdAt)} last={transfers.length === 0} />
+          {transfers.map((t, i) => (
+            <Step
+              key={t.id}
+              title={t.status === "proposed" ? `Handed over to ${shortAddr(t.to)}` : t.status === "accepted" ? `Accepted by ${shortAddr(t.to)}` : "Hand-over cancelled"}
+              who={t.status === "accepted" ? t.to : t.from}
+              when={fmtDate(t.createdAt)}
+              tx={t.txHash}
+              dim={t.status === "cancelled"}
+              last={i === transfers.length - 1}
+            />
           ))}
         </ol>
-      ) : (
-        <p className="text-muted-foreground">No holder transfers found.</p>
-      )}
+        <p className="mt-4 text-xs text-ink-600">Held now by <span className="font-mono">{shortAddr(batch.currentHolder)}</span> · Batch <span className="font-mono">{shortId(batch.batchId)}</span></p>
+      </div>
+    </>
+  );
+}
 
-      {actionText && <p className="mt-4 text-sm text-muted-foreground">{actionText}</p>}
-    </div>
+function Fact({ k, v }: { k: string; v: string }) {
+  return <div><dt className="text-xs font-semibold uppercase tracking-wide text-ink-600">{k}</dt><dd className="mt-0.5 font-medium">{v}</dd></div>;
+}
+
+function Step({ title, who, when, tx, last, dim }: { title: string; who: string; when: string; tx?: string | null; last?: boolean; dim?: boolean }) {
+  return (
+    <li className="flex gap-4">
+      <div className="flex flex-col items-center">
+        <span className={`mt-1.5 h-3 w-3 rounded-full ${dim ? "bg-line" : "bg-brand-700"}`} />
+        {!last && <span className="w-px flex-1 bg-line" />}
+      </div>
+      <div className={`pb-5 ${dim ? "opacity-60" : ""}`}>
+        <p className="font-medium">{title}</p>
+        <p className="text-sm text-ink-600">
+          <span className="font-mono">{shortAddr(who)}</span> · {when}
+          {tx && <a href={`${EXPLORER}/tx/${tx}`} target="_blank" rel="noreferrer" className="ml-2 inline-flex items-center gap-0.5 underline"><ExternalLink className="h-3 w-3" aria-hidden /> record</a>}
+        </p>
+      </div>
+    </li>
   );
 }

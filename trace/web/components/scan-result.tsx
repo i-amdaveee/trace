@@ -1,12 +1,16 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { CheckCircle2, AlertTriangle, Clock, SearchX, CircleAlert, RotateCcw, Flag } from "lucide-react";
+import { CheckCircle2, AlertTriangle, Clock, SearchX, CircleAlert, RotateCcw, Flag, ShieldCheck, Copy, Ban } from "lucide-react";
 import Link from "next/link";
 import type { ScanResult } from "@/lib/scan";
 import { buttonClass } from "@/components/ui";
 
 const tones = {
+  claimed: { Icon: ShieldCheck, ring: "bg-success-100 text-success-600", head: "This unit is genuine.", sub: "You're the first to scan it. It's now marked as used, so a copy of this code won't pass." },
+  already_claimed: { Icon: Copy, ring: "bg-warning-100 text-warning-700", head: "This code was already used.", sub: "Someone scanned it before you. That can mean this pack is a copy. If you didn't expect that, report it." },
+  invalid_code: { Icon: Ban, ring: "bg-danger-100 text-danger-600", head: "This code isn't valid.", sub: "The batch is real, but this code doesn't belong to any unit in it. The pack may be fake." },
+  recalled: { Icon: Ban, ring: "bg-danger-100 text-danger-600", head: "This batch was recalled.", sub: "The producer has pulled it. Please don't use this product." },
   verified: { Icon: CheckCircle2, ring: "bg-success-100 text-success-600", head: "This batch is registered.", sub: "Its details match the public record." },
   reported: { Icon: AlertTriangle, ring: "bg-warning-100 text-warning-700", head: "Be careful with this one.", sub: "Other people have reported a problem with this batch." },
   expired: { Icon: Clock, ring: "bg-neutral-100 text-neutral-600", head: "This batch has expired.", sub: "It was registered, but it is past its expiry date." },
@@ -21,6 +25,7 @@ function short(addr: string) {
 export function ScanResultView({ result, onReset }: { result: ScanResult; onReset: () => void }) {
   const tone = tones[result.status];
   const sub = result.status === "error" ? result.message : tone.sub;
+  const when = result.status === "already_claimed" && result.claimedAt ? new Date(result.claimedAt * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null;
   const batch = "batch" in result ? result.batch : null;
 
   return (
@@ -37,6 +42,7 @@ export function ScanResultView({ result, onReset }: { result: ScanResult; onRese
         </span>
         <h2 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl">{tone.head}</h2>
         {sub && <p className="mx-auto mt-3 max-w-sm text-ink-600">{sub}</p>}
+        {when && <p className="mt-1 text-sm text-ink-600">First scanned {when}</p>}
 
         {batch && (
           <dl className="mx-auto mt-7 max-w-sm space-y-3 rounded-3xl bg-brand-100/60 p-5 text-left text-sm">
@@ -71,17 +77,17 @@ export function ScanResultView({ result, onReset }: { result: ScanResult; onRese
           </dl>
         )}
 
-        {result.status === "verified" && (
-          <p className="mx-auto mt-4 max-w-sm text-xs text-ink-600">
-            Checking that this exact unit hasn&apos;t been claimed before switches on once the contract is live.
-          </p>
+        {result.status === "verified" && result.note && (
+          <p className="mx-auto mt-4 max-w-sm text-xs text-ink-600">{result.note}</p>
         )}
 
         <div className="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
           <button onClick={onReset} className={buttonClass("primary")}>
             <RotateCcw className="h-4 w-4" aria-hidden /> Scan another
           </button>
-          <Link href="/report-fake" className={buttonClass("ghost")}>Report a problem</Link>
+          {batch && (
+            <Link href={`/report-fake?batch=${batch.batchId}`} className={buttonClass("ghost")}>Report a problem</Link>
+          )}
         </div>
       </motion.div>
     </AnimatePresence>

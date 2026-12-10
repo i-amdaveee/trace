@@ -41,8 +41,8 @@ export default function Home() {
                 <Link href="/scan" className={buttonClass("accent", "w-full")}>
                   <ScanLine className="h-5 w-5" aria-hidden /> Scan a product
                 </Link>
-                <Link href="/sign-in" className={buttonClass("secondary", "w-full")}>
-                  Sign in to register products
+                <Link href="/register" className={buttonClass("secondary", "w-full")}>
+                  Register your products
                 </Link>
               </div>
               <p className="mt-4 text-center text-xs text-ink-600">No wallet or password needed to scan.</p>
