@@ -18,7 +18,7 @@ export default function Home() {
       <section className="relative isolate flex min-h-[max(48rem,100svh)] flex-col overflow-hidden">
         <FlowBackground />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 pt-36 pb-60 md:grid-cols-[1.15fr_0.85fr] md:pt-44 md:pb-72">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 pt-36 pb-64 md:grid-cols-[1.15fr_0.85fr] md:pt-44 md:pb-[22rem]">
           <Reveal>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/60 px-3 py-1 text-xs font-semibold text-brand-900 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-accent-500" /> Demo on a test network
@@ -52,7 +52,7 @@ export default function Home() {
 
         {/* giant wordmark, cropped by the section edge like the reference */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none overflow-hidden text-center leading-none">
-          <span className="font-display block translate-y-[24%] text-[clamp(10rem,38vw,32rem)] italic tracking-[-0.04em] text-white/95">
+          <span className="font-display block translate-y-[3%] text-[clamp(9rem,32vw,26rem)] italic pb-2 tracking-[-0.04em] text-white/95">
             trace
           </span>
         </div>
