@@ -27,7 +27,8 @@ interface HolderEntry {
 }
 
 export default function BatchDetailPage() {
-  const { batchId } = useParams<{ batchId: string }>();
+  const params = useParams<{ batchId: string }>();
+  const batchId = params?.batchId ?? "";
   const { address } = useAccount();
 
   const [batch, setBatch] = useState<BatchDetail | null>(null);

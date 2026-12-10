@@ -27,7 +27,7 @@ export default function MyBatchesPage() {
           <Button variant="danger" className="text-sm">
             Recalled
           </Button>
-          <Button variant="warning" className="text-sm">
+          <Button variant="secondary" className="text-sm">
             Reported
           </Button>
         </div>

@@ -87,7 +87,7 @@ export default async function handler(req, res) {
 
     // Construct proof: if we have unitsRoot, construct a simple proof
     // For the relayer route, we'll attempt the reveal and handle the contract result
-    const proof = proof || [unitLeaf]; // Use provided proof or default to [unitLeaf]
+    const claimProof = proof || [unitLeaf]; // Use provided proof or default to [unitLeaf]
 
     let revealTx;
     try {
@@ -97,7 +97,7 @@ export default async function handler(req, res) {
           "function revealClaim(bytes32 batchId, bytes32 unitCode, bytes32[] calldata proof) external",
         ],
         functionName: "revealClaim",
-        args: [batchId, unitCode, proof],
+        args: [batchId, unitCode, claimProof],
       });
     } catch (e) {
       revealTx = null;

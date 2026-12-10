@@ -13,6 +13,7 @@
     "@privy-io/react-auth": "3.52.1",
     "@privy-io/wagmi": "4.0.20",
     "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "@tanstack/react-query": "5.108.4",
     "next": "16.4.6",
     "react": "19.3.1",

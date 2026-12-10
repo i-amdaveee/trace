@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import { Inter } from "next/font/google";
 import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 import { AppHeader } from "@/components/app-header";
 import { EnvNotice } from "@/components/env-notice";
 import { Providers } from "@/components/providers";
@@ -20,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     : "https://sepolia.basescan.org";
 
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <a
           href="#main"
