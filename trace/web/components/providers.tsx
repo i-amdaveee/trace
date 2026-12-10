@@ -21,7 +21,7 @@ export function Providers({ children, privyReady }: ProvidersProps) {
     return (
       <div className="mx-auto max-w-xl rounded-lg border border-border bg-surface p-6">
         <h1 className="font-display text-2xl font-bold">{STRINGS.setupTitle}</h1>
-        <p className="mt-2 text-muted">{STRINGS.setupBody}</p>
+        <p className="mt-2 text-muted-foreground">{STRINGS.setupBody}</p>
       </div>
     );
   }

@@ -27,7 +27,7 @@ export default function MyBatchesPage() {
           <Button variant="danger" className="text-sm">
             Recalled
           </Button>
-          <Button variant="warning" className="text-sm">
+          <Button variant="secondary" className="text-sm">
             Reported
           </Button>
         </div>
@@ -42,7 +42,7 @@ export default function MyBatchesPage() {
           {/* Empty state */}
           {!true && (
             <EmptyState
-              {icon: Package}
+              icon={Package}
               title="No batches yet"
               description="Register your first batch to get QR codes for your products."
               buttonText="Register a batch"

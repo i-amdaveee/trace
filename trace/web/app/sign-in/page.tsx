@@ -1,8 +1,11 @@
+"use client";
+
+import { Button } from "@/components/ui";
 import { usePrivy } from "@privy-io/react-auth";
 import { STRINGS } from "@/lib/strings";
 
 export default function SignInPage() {
-  const { ready, authenticated } = usePrivy();
+  const { ready, authenticated, login } = usePrivy();
 
   return (
     <section className="min-h-screen bg-surface p-4 sm:p-6">
@@ -13,7 +16,7 @@ export default function SignInPage() {
         </p>
 
         <div className="mt-6">
-          <Button variant="primary" disabled={ready || authenticated}>
+          <Button variant="primary" disabled={!ready || authenticated} onClick={login}>
             Continue with email or phone
           </Button>
         </div>
