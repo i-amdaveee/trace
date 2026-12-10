@@ -13,19 +13,19 @@ const steps = [
 
 export default function Home() {
   return (
-    <div className="relative left-1/2 -mt-10 w-screen -translate-x-1/2">
+    <div className="relative left-1/2 -mt-28 w-screen -translate-x-1/2">
       {/* Hero */}
-      <section className="relative isolate flex min-h-[max(46rem,calc(100svh-64px))] flex-col overflow-hidden">
+      <section className="relative isolate flex min-h-[max(48rem,100svh)] flex-col overflow-hidden">
         <FlowBackground />
 
-        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 pt-16 pb-56 md:grid-cols-[1.1fr_0.9fr] md:pt-24 md:pb-64">
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 pt-36 pb-60 md:grid-cols-[1.15fr_0.85fr] md:pt-44 md:pb-72">
           <Reveal>
             <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/60 px-3 py-1 text-xs font-semibold text-brand-900 backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-accent-500" /> Demo on a test network
             </p>
-            <h1 className="max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight text-ink-900 sm:text-6xl">
-              Is this product real?
-              <span className="block text-brand-700">Scan to find out.</span>
+            <h1 className="font-display max-w-2xl text-[3.25rem] leading-[0.98] tracking-[-0.02em] text-ink-900 sm:text-[5.5rem]">
+              Is this product <em className="text-brand-700">real</em>?
+              <span className="block text-ink-900/70">Scan to find out.</span>
             </h1>
             <p className="mt-5 max-w-md text-lg text-ink-600">
               Trace lets makers prove their products are genuine, and lets anyone check in seconds.
@@ -34,8 +34,8 @@ export default function Home() {
 
           <Reveal delay={0.15}>
             <div className="rounded-[2rem] bg-white/90 p-7 shadow-[0_30px_80px_-30px_rgba(15,61,46,0.35)] backdrop-blur">
-              <h2 className="text-center text-2xl font-semibold tracking-tight">
-                <span className="text-brand-700">Check</span> a product
+              <h2 className="font-display text-center text-4xl tracking-tight">
+                <em className="text-brand-700">Check</em> a product
               </h2>
               <div className="mt-6 space-y-3">
                 <Link href="/scan" className={buttonClass("accent", "w-full")}>
@@ -52,7 +52,7 @@ export default function Home() {
 
         {/* giant wordmark, cropped by the section edge like the reference */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none overflow-hidden text-center leading-none">
-          <span className="block translate-y-[14%] text-[clamp(9rem,34vw,28rem)] font-semibold tracking-[-0.06em] text-white/95">
+          <span className="font-display block translate-y-[24%] text-[clamp(10rem,38vw,32rem)] italic tracking-[-0.04em] text-white/95">
             trace
           </span>
         </div>
@@ -62,7 +62,7 @@ export default function Home() {
       <section className="bg-[#0b2e22] px-6 py-24 text-white">
         <div className="mx-auto max-w-6xl">
           <Reveal>
-            <h2 className="max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">From maker to buyer, one clear trail.</h2>
+            <h2 className="font-display max-w-lg text-4xl tracking-tight sm:text-6xl">From maker to buyer, <em className="text-accent-500">one clear trail.</em></h2>
             <p className="mt-3 max-w-md text-sm text-white/60">
               Proof lives on a public record. The product details stay readable and simple.
             </p>
@@ -75,7 +75,7 @@ export default function Home() {
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
                   <p className={`text-xs font-semibold ${i === 2 ? "text-brand-700" : "text-accent-500"}`}>0{i + 1}</p>
-                  <h3 className="mt-1 text-xl font-semibold">{title}</h3>
+                  <h3 className="font-display mt-1 text-3xl">{title}</h3>
                   <p className={`mt-2 text-sm ${i === 2 ? "text-ink-600" : "text-white/60"}`}>{body}</p>
                 </div>
               </Reveal>

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Inter } from "next/font/google";
+import { Instrument_Serif, Manrope } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const manrope = Manrope({ subsets: ["latin"], variable: "--font-manrope", display: "swap" });
+const instrument = Instrument_Serif({ subsets: ["latin"], weight: "400", style: ["normal", "italic"], variable: "--font-instrument", display: "swap" });
 import { AppHeader } from "@/components/app-header";
 import { EnvNotice } from "@/components/env-notice";
 import { Providers } from "@/components/providers";
@@ -25,7 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     : "https://sepolia.basescan.org";
 
   return (
-    <html lang="en" className={cn("font-sans", inter.variable)}>
+    <html lang="en" className={cn("font-sans", manrope.variable, instrument.variable)}>
       <body>
         <a
           href="#main"
@@ -36,7 +37,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
         <AppHeader />
         <EnvNotice names={missing} />
         <Providers privyReady={!missing.includes("NEXT_PUBLIC_PRIVY_APP_ID")}>
-          <main id="main" className="mx-auto w-full max-w-3xl px-4 py-10">
+          <main id="main" className="mx-auto w-full max-w-3xl px-4 pt-28 pb-10">
             {children}
           </main>
         </Providers>

@@ -29,8 +29,8 @@
   --color-neutral-600: #5e6b66;
   --color-neutral-100: #eef1ef;
 
-  --font-display: var(--font-inter), system-ui, sans-serif;
-  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-body: var(--font-manrope), system-ui, sans-serif;
 }
 
 @layer base {
@@ -58,7 +58,7 @@
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -149,3 +149,7 @@
 @media (prefers-reduced-motion: reduce) {
   .flow-a, .flow-b, .flow-streak, .flow-wave-1, .flow-wave-2 { animation: none !important; }
 }
+
+@keyframes silk-move { from { transform: translate3d(0,0,0); } to { transform: translate3d(-100vw,0,0); } }
+.silk { animation: silk-move 60s linear infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) { .silk { animation: none !important; } }

@@ -1,26 +1,18 @@
 import { STRINGS } from "@/lib/strings";
 
-type EnvNoticeProps = {
-  names: string[];
-};
+type EnvNoticeProps = { names: string[] };
 
+/** Dev-only chip: lists missing env vars without disturbing the layout. */
 export function EnvNotice({ names }: EnvNoticeProps) {
-  if (names.length === 0) return null;
-
+  if (names.length === 0 || process.env.NODE_ENV === "production") return null;
   return (
-    <aside
-      role="status"
-      className="mx-auto mt-4 max-w-3xl rounded-lg border border-warning bg-surface p-4 text-sm"
-    >
-      <h2 className="font-semibold">{STRINGS.setupTitle}</h2>
-      <p className="mt-1 text-muted-foreground">{STRINGS.setupBody}</p>
-      <ul className="mt-2 list-disc pl-5">
-        {names.map((name) => (
-          <li key={name}>
-            <code>{name}</code>
-          </li>
+    <details className="fixed bottom-4 right-4 z-[60] max-w-xs rounded-2xl border border-line bg-white/90 p-3 text-xs shadow-lg backdrop-blur">
+      <summary className="cursor-pointer font-semibold">{STRINGS.setupTitle} ({names.length})</summary>
+      <ul className="mt-2 list-disc pl-4">
+        {names.map((n) => (
+          <li key={n}><code>{n}</code></li>
         ))}
       </ul>
-    </aside>
+    </details>
   );
 }
