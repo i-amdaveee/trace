@@ -1,98 +1,88 @@
-import { Search, PackageCheck, ArrowLeftRight, ScanLine } from "lucide-react";
-import { Banner, Badge, Button, Card } from "@/components/ui";
-import { STRINGS } from "@/lib/strings";
+import Link from "next/link";
+import { ScanLine, PackagePlus, ArrowLeftRight, ShieldCheck, QrCode } from "lucide-react";
+import { buttonClass } from "@/components/ui";
+import { FlowBackground } from "@/components/flow-background";
+import { Reveal } from "@/components/reveal";
+
+const steps = [
+  { icon: PackagePlus, title: "Register", body: "A maker records a batch and gets one QR code per unit." },
+  { icon: ArrowLeftRight, title: "Hand over", body: "Each change of hands is recorded, so the chain of custody stays visible." },
+  { icon: QrCode, title: "Scan", body: "A buyer scans the unit. The code can be used once, and only once." },
+  { icon: ShieldCheck, title: "Know", body: "Genuine, already claimed, or flagged. A clear answer in seconds." },
+];
 
 export default function Home() {
   return (
-    <section className="min-h-screen bg-surface p-4 sm:p:6">
-      <div className="max-w-2xl mx-auto">
-        {/* Demo Banner */}
-        <Banner />
+    <div className="relative left-1/2 -mt-10 w-screen -translate-x-1/2">
+      {/* Hero */}
+      <section className="relative isolate flex min-h-[max(46rem,calc(100svh-64px))] flex-col overflow-hidden">
+        <FlowBackground />
 
-        <header className="border-b border-line pb-2 sm:pb-4 mb-6">
-          <div className="max-w-2xl flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <PackageCheck className="h-5 w-5 brand-700" />
-              <span className="font-display text-xl font-bold brand-900">Supply Trace</span>
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 pt-16 pb-56 md:grid-cols-[1.1fr_0.9fr] md:pt-24 md:pb-64">
+          <Reveal>
+            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/60 px-3 py-1 text-xs font-semibold text-brand-900 backdrop-blur">
+              <span className="h-1.5 w-1.5 rounded-full bg-accent-500" /> Demo on a test network
+            </p>
+            <h1 className="max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight text-ink-900 sm:text-6xl">
+              Is this product real?
+              <span className="block text-brand-700">Scan to find out.</span>
+            </h1>
+            <p className="mt-5 max-w-md text-lg text-ink-600">
+              Trace lets makers prove their products are genuine, and lets anyone check in seconds.
+            </p>
+          </Reveal>
+
+          <Reveal delay={0.15}>
+            <div className="rounded-[2rem] bg-white/90 p-7 shadow-[0_30px_80px_-30px_rgba(15,61,46,0.35)] backdrop-blur">
+              <h2 className="text-center text-2xl font-semibold tracking-tight">
+                <span className="text-brand-700">Check</span> a product
+              </h2>
+              <div className="mt-6 space-y-3">
+                <Link href="/scan" className={buttonClass("accent", "w-full")}>
+                  <ScanLine className="h-5 w-5" aria-hidden /> Scan a product
+                </Link>
+                <Link href="/sign-in" className={buttonClass("secondary", "w-full")}>
+                  Sign in to register products
+                </Link>
+              </div>
+              <p className="mt-4 text-center text-xs text-ink-600">No wallet or password needed to scan.</p>
             </div>
-            <Badge variant="demo">Demo only: test network, no real money.</Badge>
+          </Reveal>
+        </div>
+
+        {/* giant wordmark, cropped by the section edge like the reference */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none overflow-hidden text-center leading-none">
+          <span className="block translate-y-[14%] text-[clamp(9rem,34vw,28rem)] font-semibold tracking-[-0.06em] text-white/95">
+            trace
+          </span>
+        </div>
+      </section>
+
+      {/* How it works */}
+      <section className="bg-[#0b2e22] px-6 py-24 text-white">
+        <div className="mx-auto max-w-6xl">
+          <Reveal>
+            <h2 className="max-w-md text-3xl font-semibold tracking-tight sm:text-4xl">From maker to buyer, one clear trail.</h2>
+            <p className="mt-3 max-w-md text-sm text-white/60">
+              Proof lives on a public record. The product details stay readable and simple.
+            </p>
+          </Reveal>
+          <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {steps.map(({ icon: Icon, title, body }, i) => (
+              <Reveal key={title} delay={i * 0.08}>
+                <div className={`h-full rounded-[1.75rem] p-6 transition-transform duration-500 hover:-translate-y-1 ${i === 2 ? "bg-white text-ink-900" : "bg-white/[0.06] text-white"}`}>
+                  <span className={`mb-6 inline-flex h-11 w-11 items-center justify-center rounded-full ${i === 2 ? "bg-accent-500 text-ink-900" : "bg-white/10 text-accent-500"}`}>
+                    <Icon className="h-5 w-5" aria-hidden />
+                  </span>
+                  <p className={`text-xs font-semibold ${i === 2 ? "text-brand-700" : "text-accent-500"}`}>0{i + 1}</p>
+                  <h3 className="mt-1 text-xl font-semibold">{title}</h3>
+                  <p className={`mt-2 text-sm ${i === 2 ? "text-ink-600" : "text-white/60"}`}>{body}</p>
+                </div>
+              </Reveal>
+            ))}
           </div>
-        </header>
-
-        {/* Hero */}
-        <h1 className="font-display text-3xl lg:text-3xl font-bold tracking-tight mb-2">
-          Is this product real? Scan to find out.
-        </h1>
-        <p className="font-body text-ink-600 mb-6">
-          Supply Trace lets makers and sellers prove their products are genuine. Anyone can check in seconds.
-        </p>
-
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-2">
-          {/* Primary action */}
-          <Button variant="accent" className="justify-center">
-            <ScanLine className="h-5 w-5 mr-3" />Scan a product
-          </Button>
-
-          {/* Secondary action */}
-          <Button variant="secondary" className="justify-center">
-            Sign in to register products
-          </Button>
         </div>
-
-        {/* How it works */}
-        <h2 className="font-display text-2xl font-semibold mb-4">How it works</h2>
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-          {/* Register Card */}
-          <Card>
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0">
-                <PackageCheck className="h-5 w-5 brand-100 rounded-circle" />
-              </div>
-              <div>
-                <h3 className="font-display text-xl font-bold mb-2">Package</h3>
-                <p className="font-body text-ink-600">
-                  Makers add a batch and print a QR code for every unit.
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          {/* Hand over Card */}
-          <Card>
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0">
-                <ArrowLeftRight className="h-5 w-5 brand-100 rounded-circle" />
-              </div>
-              <div>
-                <h3 className="font-display text-xl font-bold mb-2">Hand over</h3>
-                <p className="font-body text-ink-600">
-                  Each seller passes the batch on, so its journey is on record.
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          {/* Scan Card */}
-          <Card>
-            <div className="flex items-start gap-3">
-              <div className="flex-shrink-0">
-                <ScanLine className="h-5 w-5 brand-100 rounded-circle" />
-              </div>
-              <div>
-                <h3 className="font-display text-xl font-bold mb-2">Scan</h3>
-                <p className="font-body text-ink-600">
-                  Buyers scan a pack. A real code works once.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-      </div>
-
-      {/* Footer */}
-      <footer className="mt-8 text-[14px] text-ink-600">
-        Demo on a test network. Not an official verification system.
-      </footer>
-    </section>
+      </section>
+    </div>
   );
 }

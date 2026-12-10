@@ -126,15 +126,15 @@ export default function BatchDetailPage() {
         {batch.productName} · {batch.batchId}
       </h2>
 
-      <p className="text-muted mb-2"><strong>Category:</strong> {batch.category}</p>
-      <p className="text-muted mb-2"><strong>Description:</strong> {batch.description}</p>
-      <p className="text-muted mb-2"><strong>Producer:</strong> {batch.producerName}</p>
-      <p className="text-muted mb-2"><strong>Current holder:</strong> {batch.currentHolder}</p>
-      <p className="text-muted mb-2">
+      <p className="text-muted-foreground mb-2"><strong>Category:</strong> {batch.category}</p>
+      <p className="text-muted-foreground mb-2"><strong>Description:</strong> {batch.description}</p>
+      <p className="text-muted-foreground mb-2"><strong>Producer:</strong> {batch.producerName}</p>
+      <p className="text-muted-foreground mb-2"><strong>Current holder:</strong> {batch.currentHolder}</p>
+      <p className="text-muted-foreground mb-2">
         <strong>Expiry:</strong> {batch.expiry ? new Date(batch.expiry * 1000).toLocaleDateString() : "No expiry"}
       </p>
-      <p className="text-muted mb-2"><strong>Status:</strong> {batch.status}</p>
-      <p className="text-muted mb-2"><strong>Flags:</strong> {batch.flagCount}</p>
+      <p className="text-muted-foreground mb-2"><strong>Status:</strong> {batch.status}</p>
+      <p className="text-muted-foreground mb-2"><strong>Flags:</strong> {batch.flagCount}</p>
 
       <h3 className="font-semibold text-sm mt-6 mb-3">Holder Timeline</h3>
       {holders.length > 0 ? (
@@ -143,20 +143,20 @@ export default function BatchDetailPage() {
             <li key={i} className="flex items-baseline">
               <span
                 className="w-2 h-2 rounded mr-2 flex-shrink-0"
-                style={{ background: h.role === "registrant" ? "text-primary" : h.role === "current_holder" ? "text-success" : "text-muted" }}
+                style={{ background: h.role === "registrant" ? "text-primary" : h.role === "current_holder" ? "text-success" : "text-muted-foreground" }}
               />
               <span>
                 <strong>{h.holder?.slice(0, 6) + "..." || "Unknown"}</strong>
-                <span className="text-xs text-muted ml-2">({h.timestamp})</span>
+                <span className="text-xs text-muted-foreground ml-2">({h.timestamp})</span>
               </span>
             </li>
           ))}
         </ol>
       ) : (
-        <p className="text-muted">No holder transfers found.</p>
+        <p className="text-muted-foreground">No holder transfers found.</p>
       )}
 
-      {actionText && <p className="mt-4 text-sm text-muted">{actionText}</p>}
+      {actionText && <p className="mt-4 text-sm text-muted-foreground">{actionText}</p>}
     </div>
   );
 }

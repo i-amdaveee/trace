@@ -130,16 +130,16 @@ export default function MyBatchesPage() {
                 </span>
               </div>
 
-              <p className="text-sm text-muted mb-2">
+              <p className="text-sm text-muted-foreground mb-2">
                 Category: {batch.category}
               </p>
-              <p className="text-sm text-muted mb-2">
+              <p className="text-sm text-muted-foreground mb-2">
                 Current holder: {batch.currentHolder}
               </p>
-              <p className="text-sm text-muted mb-2">
+              <p className="text-sm text-muted-foreground mb-2">
                 Expiry: {batch.expiry ? new Date(batch.expiry * 1000).toLocaleDateString() : "No expiry"}
               </p>
-              <p className="text-sm text-muted mb-2">
+              <p className="text-sm text-muted-foreground mb-2">
                 Flags: {batch.flagCount}
               </p>
 
@@ -153,7 +153,7 @@ export default function MyBatchesPage() {
           ))}
 
           {batches.length === 0 && (
-            <p className="text-muted">No batches found.</p>
+            <p className="text-muted-foreground">No batches found.</p>
           )}
         </div>
       </div>

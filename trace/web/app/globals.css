@@ -1,4 +1,8 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
 
 /* Design tokens. Each --color-* becomes a Tailwind utility (bg-brand-900, text-ink-600, ...). */
 @theme {
@@ -11,12 +15,10 @@
 
   --color-ink-900: #1b2a24;
   --color-ink-600: #5e6b66;
-  --color-muted: #5e6b66;
 
   --color-bg: #f7faf8;
   --color-surface: #ffffff;
   --color-line: #d5e3dc;
-  --color-border: #d5e3dc;
 
   --color-success-600: #1f7a5c;
   --color-success-100: #e6f2ec;
@@ -27,7 +29,6 @@
   --color-neutral-600: #5e6b66;
   --color-neutral-100: #eef1ef;
 
-  --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-inter), system-ui, sans-serif;
   --font-body: var(--font-inter), system-ui, sans-serif;
 }
@@ -35,12 +36,14 @@
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
+    @apply font-sans;
   }
   body {
     font-family: var(--font-sans);
     background: var(--color-bg);
     color: var(--color-ink-900);
     -webkit-tap-highlight-color: transparent;
+    @apply bg-background text-foreground;
   }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
@@ -48,4 +51,101 @@
       transition-duration: 0.01ms !important;
     }
   }
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
+@theme inline {
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* shadcn variables mapped onto the Trace palette (deep green, amber, mist). */
+:root {
+  --background: #f4f7f5;
+  --foreground: #1b2a24;
+  --card: #ffffff;
+  --card-foreground: #1b2a24;
+  --popover: #ffffff;
+  --popover-foreground: #1b2a24;
+  --primary: #0f3d2e;
+  --primary-foreground: #ffffff;
+  --secondary: #e6f2ec;
+  --secondary-foreground: #0f3d2e;
+  --muted: #eaf0ed;
+  --muted-foreground: #5e6b66;
+  --accent: #fff4d6;
+  --accent-foreground: #1b2a24;
+  --destructive: #b3261e;
+  --border: #d5e3dc;
+  --input: #d5e3dc;
+  --ring: #f2a900;
+  --chart-1: #1f7a5c;
+  --chart-2: #f2a900;
+  --chart-3: #0f3d2e;
+  --chart-4: #7fb89f;
+  --chart-5: #5e6b66;
+  --radius: 1rem;
+  --sidebar: #ffffff;
+  --sidebar-foreground: #1b2a24;
+  --sidebar-primary: #0f3d2e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e6f2ec;
+  --sidebar-accent-foreground: #0f3d2e;
+  --sidebar-border: #d5e3dc;
+  --sidebar-ring: #f2a900;
+}
+
+/* ---------- Flow: slow drifting shapes for the serene, in-motion feel ---------- */
+@keyframes flow-drift-a { 0%,100% { transform: translate3d(-6%, 0, 0) rotate(-8deg) scale(1); } 50% { transform: translate3d(8%, -6%, 0) rotate(4deg) scale(1.12); } }
+@keyframes flow-drift-b { 0%,100% { transform: translate3d(6%, 4%, 0) rotate(10deg) scale(1.05); } 50% { transform: translate3d(-8%, -4%, 0) rotate(-6deg) scale(0.95); } }
+@keyframes flow-wave { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(-50%, 0, 0); } }
+@keyframes flow-streak { 0%,100% { transform: translate3d(-4%, 0, 0) skewX(-24deg); opacity: .55; } 50% { transform: translate3d(6%, -3%, 0) skewX(-24deg); opacity: .85; } }
+
+.flow-a { animation: flow-drift-a 22s ease-in-out infinite; }
+.flow-b { animation: flow-drift-b 28s ease-in-out infinite; }
+.flow-streak { animation: flow-streak 16s ease-in-out infinite; }
+.flow-wave-1 { animation: flow-wave 38s linear infinite; }
+.flow-wave-2 { animation: flow-wave 56s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) {
+  .flow-a, .flow-b, .flow-streak, .flow-wave-1, .flow-wave-2 { animation: none !important; }
 }

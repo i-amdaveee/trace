@@ -9,6 +9,8 @@ import { EnvNotice } from "@/components/env-notice";
 import { Providers } from "@/components/providers";
 import { missingEnvNames } from "@/lib/env";
 import { STRINGS } from "@/lib/strings";
+import { cn } from "@/lib/utils";
+
 
 export const metadata: Metadata = {
   title: STRINGS.appName,
@@ -23,7 +25,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
     : "https://sepolia.basescan.org";
 
   return (
-    <html lang="en" className={inter.variable}>
+    <html lang="en" className={cn("font-sans", inter.variable)}>
       <body>
         <a
           href="#main"
@@ -38,7 +40,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             {children}
           </main>
         </Providers>
-        <footer className="mx-auto max-w-3xl px-4 pb-10 text-sm text-muted">
+        <footer className="mx-auto max-w-3xl px-4 pb-10 text-sm text-muted-foreground">
           <details>
             <summary className="inline-flex min-h-11 cursor-pointer items-center">
               {STRINGS.advancedTitle}

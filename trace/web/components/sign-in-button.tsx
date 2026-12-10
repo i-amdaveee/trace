@@ -37,7 +37,7 @@ export function SignInButton() {
       >
         {STRINGS.signInButton}
       </Button>
-      <p role="status" aria-live="polite" className="mt-3 text-sm text-muted">
+      <p role="status" aria-live="polite" className="mt-3 text-sm text-muted-foreground">
         {message}
       </p>
     </div>
