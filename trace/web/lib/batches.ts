@@ -28,7 +28,9 @@ export function derivedStatus(b: Pick<BatchRow, "status" | "expiry" | "flagCount
 
 export const STATUS_LABEL: Record<DerivedStatus, string> = { active: "Active", recalled: "Recalled", expired: "Expired", reported: "Reported" };
 
-const COLUMNS = "batch_id,product_name,category,description,producer_name,registrant,current_holder,num_units,expiry,status,created_at";
+const BASE_COLUMNS = "batch_id,product_name,category,description,producer_name,registrant,current_holder,num_units,expiry,created_at";
+// `status` only exists once the second migration is applied; fall back without it so pages still load.
+const COLUMNS = `${BASE_COLUMNS},status`;
 
 type Raw = {
   batch_id: string; product_name: string; category: string; description: string; producer_name: string;
@@ -59,19 +61,25 @@ async function withFlags(rows: Raw[]): Promise<BatchRow[]> {
 }
 
 export async function listBatches(opts: { limit?: number; mine?: string } = {}): Promise<BatchRow[]> {
-  let q = supabase.from("batch_metadata").select(COLUMNS).order("created_at", { ascending: false }).limit(opts.limit ?? 50);
-  if (opts.mine) q = q.or(`current_holder.ilike.${opts.mine},registrant.ilike.${opts.mine}`);
-  const { data, error } = await q;
+  const run = (cols: string) => {
+    let q = supabase.from("batch_metadata").select(cols).order("created_at", { ascending: false }).limit(opts.limit ?? 50);
+    if (opts.mine) q = q.or(`current_holder.ilike.${opts.mine},registrant.ilike.${opts.mine}`);
+    return q;
+  };
+  let { data, error } = await run(COLUMNS);
+  if (error) ({ data, error } = await run(BASE_COLUMNS));
   if (error) throw new Error("Couldn't load batches.");
-  return withFlags((data ?? []) as Raw[]);
+  return withFlags((data ?? []) as unknown as Raw[]);
 }
 
 export async function getBatch(batchId: string): Promise<{ batch: BatchRow; transfers: TransferRow[] } | null> {
   const id = batchId.toLowerCase();
-  const { data, error } = await supabase.from("batch_metadata").select(COLUMNS).eq("batch_id", id).maybeSingle();
+  const one = (cols: string) => supabase.from("batch_metadata").select(cols).eq("batch_id", id).maybeSingle();
+  let { data, error } = await one(COLUMNS);
+  if (error) ({ data, error } = await one(BASE_COLUMNS));
   if (error) throw new Error("Couldn't load this batch.");
   if (!data) return null;
-  const [batch] = await withFlags([data as Raw]);
+  const [batch] = await withFlags([data as unknown as Raw]);
   const { data: t } = await supabase.from("transfers").select("id,from_address,to_address,status,tx_hash,created_at").eq("batch_id", id).order("id", { ascending: true });
   const transfers = (t ?? []).map((x) => ({ id: x.id, from: x.from_address, to: x.to_address, status: x.status as TransferRow["status"], txHash: x.tx_hash, createdAt: x.created_at }));
   return { batch, transfers };
