@@ -8,7 +8,9 @@ contract DeployBatchRegistry is Script {
     address public registry;
 
     function run() external {
+        vm.startBroadcast();
         BatchRegistry deployed = new BatchRegistry();
+        vm.stopBroadcast();
         registry = address(deployed);
     }
 }
