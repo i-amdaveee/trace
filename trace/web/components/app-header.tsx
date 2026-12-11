@@ -31,6 +31,7 @@ export function AppHeader() {
             <>
               <Link href="/my-batches" className={link}>My batches</Link>
               <Link href="/register" className={`${link} hidden sm:inline-flex`}>Register</Link>
+              <Link href="/profile" className={`${link} hidden md:inline-flex`}>Profile</Link>
             </>
           ) : (
             <Link href="/sign-in" className={link}>Sign in</Link>
