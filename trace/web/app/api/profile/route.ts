@@ -56,7 +56,7 @@ export async function POST(req: Request) {
   const { data: current } = await db.from("profiles").select("website").eq("user_id", auth.userId).maybeSingle();
   const websiteChanged = !!current && (current.website ?? "") !== (website ?? "");
   const { error } = await db.from("profiles").upsert(
-    { user_id: auth.userId, wallet: wallet.toLowerCase(), username, email, company: company || null, website: website || null, contact: contact || null, updated_at: new Date().toISOString(), ...(websiteChanged ? { website_verified_at: null } : {}) },
+    { user_id: auth.userId, wallet: wallet.toLowerCase(), username, email, company: company || null, website: website || null, contact: contact || null, updated_at: new Date().toISOString(), ...(websiteChanged ? { website_verified_at: null, verified_host: null } : {}) },
     { onConflict: "user_id" },
   );
   if (error) {

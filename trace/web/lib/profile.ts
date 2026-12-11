@@ -1,5 +1,5 @@
 export type Profile = { username: string; email: string; company: string; website: string; contact: string; websiteVerified?: boolean };
-export type PublicProfile = { username: string; wallet: string; company: string | null; website: string | null; contact: string | null; website_verified: boolean };
+export type PublicProfile = { username: string; wallet: string; company: string | null; website: string | null; contact: string | null; website_verified: boolean; trace_approved: boolean };
 
 export const USERNAME_RE = /^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/;
 export const RESERVED = new Set(["admin", "trace", "support", "help", "root", "system", "official", "team", "staff", "null", "undefined"]);
@@ -42,16 +42,27 @@ export async function getMyProfile(token: string | null): Promise<Profile | null
 
 /** Public lookup by username, used to hand a batch over to "@name". */
 export async function profileByUsername(username: string): Promise<PublicProfile | null> {
+  return publicProfile((q) => q.ilike("username", username.trim().replace(/^@/, "")));
+}
+
+const FULL = "username,wallet,company,website,contact,website_verified,trace_approved";
+const BASIC = "username,wallet,company,website,contact"; // works even before the newest migrations are applied
+
+type Query = { ilike: (c: string, v: string) => Query; eq: (c: string, v: string) => Query; maybeSingle: () => PromiseLike<{ data: unknown; error: unknown }> };
+
+async function publicProfile(filter: (q: Query) => Query): Promise<PublicProfile | null> {
   const { supabase } = await import("@/lib/supabase"); // lazy: keeps the validation rules importable without Supabase env
-  const { data } = await supabase.from("public_profiles").select("username,wallet,company,website,contact,website_verified").ilike("username", username.trim().replace(/^@/, "")).maybeSingle();
-  return (data as PublicProfile | null) ?? null;
+  const run = (cols: string) => filter(supabase.from("public_profiles").select(cols) as unknown as Query).maybeSingle();
+  let { data, error } = await run(FULL);
+  if (error) ({ data, error } = await run(BASIC));
+  if (error || !data) return null;
+  const d = data as Partial<PublicProfile> & Pick<PublicProfile, "username" | "wallet">;
+  return { company: null, website: null, contact: null, website_verified: false, trace_approved: false, ...d } as PublicProfile;
 }
 
 /** Public profile for a wallet, if that wallet has one. */
 export async function profileByWallet(wallet: string): Promise<PublicProfile | null> {
-  const { supabase } = await import("@/lib/supabase");
-  const { data } = await supabase.from("public_profiles").select("username,wallet,company,website,contact,website_verified").eq("wallet", wallet.toLowerCase()).maybeSingle();
-  return (data as PublicProfile | null) ?? null;
+  return publicProfile((q) => q.eq("wallet", wallet.toLowerCase()));
 }
 
 /** A producer's track record, counted from the batches they registered. */
