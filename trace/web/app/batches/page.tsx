@@ -4,7 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Package, Search } from "lucide-react";
 import { BatchCard } from "@/components/batch-card";
 import { FlowBackground } from "@/components/flow-background";
-import { EmptyState, Skeleton } from "@/components/ui";
+import Link from "next/link";
+import { buttonClass, EmptyState, Skeleton } from "@/components/ui";
 import { listBatches, type BatchRow } from "@/lib/batches";
 
 export default function BatchesPage() {
@@ -40,7 +41,14 @@ export default function BatchesPage() {
             {!rows && !error && [0, 1, 2].map((i) => <Skeleton key={i} className="h-24 !bg-white/70" />)}
             {rows && shown.length === 0 && (
               <div className="rounded-[2rem] bg-white/90 p-6 backdrop-blur">
-                <EmptyState icon={Package} title={rows.length ? "No matches" : "No batches yet"} description={rows.length ? "Try a different search." : "Batches appear here after a producer registers them."} />
+                <EmptyState icon={Package} title={rows.length ? "No matches" : "No batches yet"} description={rows.length ? "Try a different search." : "Nothing has been registered yet. Be the first: register a batch and print its QR codes."}>
+                  {!rows.length && (
+                    <div className="mt-6 flex flex-wrap justify-center gap-3">
+                      <Link href="/register" className={buttonClass("primary")}>Register a batch</Link>
+                      <Link href="/scan" className={buttonClass("secondary")}>Scan a code</Link>
+                    </div>
+                  )}
+                </EmptyState>
               </div>
             )}
             {shown.map((b) => <BatchCard key={b.batchId} b={b} />)}
