@@ -10,7 +10,7 @@ import type { Hex } from "viem";
 import { getMyProfile } from "@/lib/profile";
 import { GlassCard, PageShell } from "@/components/page-shell";
 import { QrCode } from "@/components/qr-code";
-import { Button, buttonClass, Field } from "@/components/ui";
+import { Button, buttonClass, Field, SelectField } from "@/components/ui";
 import { batchRegistryAbi, computeBatchId, EXPLORER, registryAddress } from "@/lib/chain";
 import { saveCodes } from "@/lib/device";
 import { shortAddr } from "@/lib/format";
@@ -252,13 +252,7 @@ function RegisterInner() {
           {step === 0 && (
             <>
               <Field label="Product name" placeholder="e.g. Highland Honey, 500g" value={m.productName} maxChars={80} onChange={(e) => setM({ ...m, productName: e.target.value })} />
-              <label className="block text-[14px] font-semibold">
-                Category
-                <select value={m.category} onChange={(e) => setM({ ...m, category: e.target.value })} className="mt-2 block h-12 w-full rounded-xl border border-line bg-white px-3 font-normal outline-none focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500">
-                  <option value="">Choose one</option>
-                  {CATEGORIES.map((c) => <option key={c}>{c}</option>)}
-                </select>
-              </label>
+              <SelectField label="Category" value={m.category} onChange={(category) => setM({ ...m, category })} options={CATEGORIES} />
               <Field label="Producer or brand" placeholder="e.g. Mara Apiaries" value={m.producerName} maxChars={80} onChange={(e) => setM({ ...m, producerName: e.target.value })} />
               <Field label="Description (optional)" textarea placeholder="What should a buyer know? Origin, harvest, ingredients…" value={m.description} maxChars={400} onChange={(e) => setM({ ...m, description: e.target.value })} />
             </>
