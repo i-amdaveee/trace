@@ -3,10 +3,10 @@
 import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { usePrivy } from "@privy-io/react-auth";
-import { Loader2 } from "lucide-react";
+import { BadgeCheck, Loader2 } from "lucide-react";
 import { GlassCard, PageShell } from "@/components/page-shell";
 import { Button, Field } from "@/components/ui";
-import { getMyProfile, validateProfile, type Profile, type ProfileErrors } from "@/lib/profile";
+import { getMyProfile, normalizeWebsite, validateProfile, verifyLine, type Profile, type ProfileErrors } from "@/lib/profile";
 import { useAuth } from "@/lib/use-auth";
 
 const EMPTY: Profile = { username: "", email: "", company: "", website: "", contact: "" };
@@ -23,6 +23,10 @@ function ProfileForm() {
   const [errors, setErrors] = useState<ProfileErrors>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+  const [saved, setSaved] = useState<Profile | null>(null); // what is stored on the server
+  const [justSaved, setJustSaved] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [verifyMsg, setVerifyMsg] = useState<string | null>(null);
 
   useEffect(() => {
     if (ready && !authenticated) router.replace(`/sign-in?next=${encodeURIComponent("/profile")}`);
@@ -33,7 +37,7 @@ function ProfileForm() {
     if (!ready || !authenticated) return;
     getAccessToken()
       .then(getMyProfile)
-      .then((p) => setForm(p ?? { ...EMPTY, email: loginEmail }))
+      .then((p) => { setSaved(p); setForm(p ?? { ...EMPTY, email: loginEmail }); })
       .catch(() => setForm({ ...EMPTY, email: loginEmail }))
       .finally(() => setLoaded(true));
   }, [ready, authenticated, getAccessToken, loginEmail]);
@@ -55,6 +59,12 @@ function ProfileForm() {
       const res = await fetch("/api/profile", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ ...form, address }) });
       const out = (await res.json().catch(() => ({}))) as { error?: string; message?: string };
       if (res.ok) {
+        const fresh = await getMyProfile(token).catch(() => null);
+        setSaved(fresh);
+        if (fresh?.website && !fresh.websiteVerified) {
+          setJustSaved(true); // stay here so they can verify the website, or continue
+          return;
+        }
         router.replace(dest);
         return;
       }
@@ -66,6 +76,26 @@ function ProfileForm() {
       setBusy(false);
     }
   }
+
+  async function checkWebsite() {
+    setChecking(true);
+    setVerifyMsg(null);
+    try {
+      const token = await getAccessToken();
+      const res = await fetch("/api/verify-website", { method: "POST", headers: { Authorization: `Bearer ${token}` } });
+      const out = (await res.json().catch(() => ({}))) as { verified?: boolean; message?: string };
+      if (out.verified) {
+        setSaved(await getMyProfile(token));
+        setVerifyMsg(null);
+      } else setVerifyMsg(out.message ?? "We couldn't verify that yet. Try again in a moment.");
+    } catch {
+      setVerifyMsg("We couldn't check right now. Please try again.");
+    } finally {
+      setChecking(false);
+    }
+  }
+
+  const websiteSaved = !!saved?.website && saved.website === (form.website ? (normalizeWebsite(form.website) ?? "") : "");
 
   if (!ready || !authenticated || !loaded) {
     return <GlassCard><p className="flex items-center justify-center gap-2 py-8 text-ink-600"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Loading…</p></GlassCard>;
@@ -85,6 +115,25 @@ function ProfileForm() {
         {message && <p role="alert" className="text-sm text-danger-600">{message}</p>}
         <Button type="submit" className="w-full" loading={busy}>Save profile</Button>
       </form>
+
+      {websiteSaved && saved && (
+        <div className="mt-6 rounded-2xl border border-line bg-white p-4 text-sm">
+          {saved.websiteVerified ? (
+            <p className="flex items-center gap-2 font-semibold text-success-600"><BadgeCheck className="h-5 w-5" aria-hidden /> Website verified</p>
+          ) : (
+            <>
+              <p className="font-semibold">Verify your website</p>
+              <p className="mt-1 text-ink-600">Buyers see a &quot;Verified&quot; badge when we can confirm the site is yours. Publish this one line at <code className="break-all">{saved.website}/.well-known/trace.txt</code>:</p>
+              <code className="mt-2 block break-all rounded-xl bg-brand-100/60 p-3 font-mono text-[12px]">{address ? verifyLine(address) : "…"}</code>
+              <div className="mt-3 flex flex-wrap items-center gap-3">
+                <Button type="button" variant="secondary" loading={checking} onClick={checkWebsite}>Check now</Button>
+                {justSaved && <Button type="button" variant="ghost" onClick={() => router.replace(dest)}>Skip for now</Button>}
+              </div>
+              {verifyMsg && <p role="alert" className="mt-2 text-danger-600">{verifyMsg}</p>}
+            </>
+          )}
+        </div>
+      )}
     </GlassCard>
   );
 }

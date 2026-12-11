@@ -1,5 +1,5 @@
-export type Profile = { username: string; email: string; company: string; website: string; contact: string };
-export type PublicProfile = { username: string; wallet: string; company: string | null; website: string | null; contact: string | null };
+export type Profile = { username: string; email: string; company: string; website: string; contact: string; websiteVerified?: boolean };
+export type PublicProfile = { username: string; wallet: string; company: string | null; website: string | null; contact: string | null; website_verified: boolean };
 
 export const USERNAME_RE = /^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/;
 export const RESERVED = new Set(["admin", "trace", "support", "help", "root", "system", "official", "team", "staff", "null", "undefined"]);
@@ -43,6 +43,24 @@ export async function getMyProfile(token: string | null): Promise<Profile | null
 /** Public lookup by username, used to hand a batch over to "@name". */
 export async function profileByUsername(username: string): Promise<PublicProfile | null> {
   const { supabase } = await import("@/lib/supabase"); // lazy: keeps the validation rules importable without Supabase env
-  const { data } = await supabase.from("public_profiles").select("username,wallet,company,website,contact").ilike("username", username.trim().replace(/^@/, "")).maybeSingle();
+  const { data } = await supabase.from("public_profiles").select("username,wallet,company,website,contact,website_verified").ilike("username", username.trim().replace(/^@/, "")).maybeSingle();
   return (data as PublicProfile | null) ?? null;
 }
+
+/** Public profile for a wallet, if that wallet has one. */
+export async function profileByWallet(wallet: string): Promise<PublicProfile | null> {
+  const { supabase } = await import("@/lib/supabase");
+  const { data } = await supabase.from("public_profiles").select("username,wallet,company,website,contact,website_verified").eq("wallet", wallet.toLowerCase()).maybeSingle();
+  return (data as PublicProfile | null) ?? null;
+}
+
+/** A producer's track record, counted from the batches they registered. */
+export async function producerRecord(wallet: string): Promise<{ batches: number; recalled: number }> {
+  const { supabase } = await import("@/lib/supabase");
+  const all = await supabase.from("batch_metadata").select("batch_id", { count: "exact", head: true }).ilike("registrant", wallet);
+  const rec = await supabase.from("batch_metadata").select("batch_id", { count: "exact", head: true }).ilike("registrant", wallet).eq("status", "recalled");
+  return { batches: all.count ?? 0, recalled: rec.count ?? 0 };
+}
+
+/** The exact line a producer publishes at /.well-known/trace.txt to prove they own their site. */
+export const verifyLine = (wallet: string) => `trace-verify:${wallet.toLowerCase()}`;
