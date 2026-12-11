@@ -42,6 +42,7 @@ function RegisterInner() {
   const { getAccessToken } = usePrivy();
   const [fundFailed, setFundFailed] = useState(false);
   const [fundNote, setFundNote] = useState<string | null>(null);
+  const [fundTry, setFundTry] = useState(0);
   const fundTried = useRef(false);
   const registry = registryAddress();
 
@@ -98,7 +99,7 @@ function RegisterInner() {
         setFundFailed(true);
       }
     })();
-  }, [preview, auth.authenticated, address, noFunds, getAccessToken, refetchBalance]);
+  }, [preview, auth.authenticated, address, noFunds, fundTry, getAccessToken, refetchBalance]);
   const working = stage !== null;
 
   async function saveDetails(d: Pick<Done, "batchId" | "txHash" | "leaves" | "meta">) {
@@ -301,10 +302,15 @@ function RegisterInner() {
                     </button>
                   )}
                 </div>
-                {noFunds && !fundFailed && !preview && <p className="mt-2 text-ink-600">Setting up your account…</p>}
-                {noFunds && (fundFailed || preview) && (
-                  <p className="mt-2 text-warning-700">This wallet has no test ETH, so it can&apos;t pay the small network fee yet. <a className="font-semibold underline" href={FAUCET} target="_blank" rel="noreferrer">Get free test ETH</a> using the address above.{fundNote && !preview && <span className="mt-1 block text-xs text-ink-600">Why the automatic top-up didn&apos;t work: {fundNote}</span>}</p>
+                {noFunds && !fundFailed && !preview && <p className="mt-2 flex items-center gap-2 text-ink-600"><Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Setting up your account…</p>}
+                {noFunds && fundFailed && !preview && (
+                  <div className="mt-2 text-ink-600">
+                    <p>We couldn&apos;t finish setting up your account just now.</p>
+                    <button type="button" className="mt-2 font-semibold text-brand-700 underline" onClick={() => { fundTried.current = false; setFundFailed(false); setFundNote(null); setFundTry((n) => n + 1); }}>Try again</button>
+                    {DEV && fundNote && <span className="mt-1 block text-xs">Dev note: {fundNote} · <a className="underline" href={FAUCET} target="_blank" rel="noreferrer">test ETH faucet</a></span>}
+                  </div>
                 )}
+                {noFunds && preview && <p className="mt-2 text-warning-700">Preview: no test ETH (the faucet link appears only in development).</p>}
               </div>
 
               {!registry && (
@@ -327,7 +333,7 @@ function RegisterInner() {
         {step < 2 ? (
           <Button disabled={!!stepError} onClick={() => setStep((s) => s + 1)}>Continue <ArrowRight className="h-4 w-4" aria-hidden /></Button>
         ) : (
-          <Button variant="accent" disabled={!registry || !address} onClick={register}>Register batch</Button>
+          <Button variant="accent" disabled={!registry || !address || (noFunds && !preview)} onClick={register}>Register batch</Button>
         )}
       </div>
     </Shell>

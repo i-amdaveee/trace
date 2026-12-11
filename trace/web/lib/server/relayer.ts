@@ -1,12 +1,12 @@
 import "server-only";
-import { createWalletClient, http, type Hex } from "viem";
+import { createWalletClient, http } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { CHAIN } from "@/lib/chain";
+import { normalizePrivateKey } from "@/lib/key";
 
 export function relayerAccount() {
-  const pk = process.env.RELAYER_PRIVATE_KEY;
-  if (!pk || !/^0x[0-9a-fA-F]{64}$/.test(pk)) return null;
-  return privateKeyToAccount(pk as Hex);
+  const pk = normalizePrivateKey(process.env.RELAYER_PRIVATE_KEY);
+  return pk ? privateKeyToAccount(pk) : null;
 }
 
 export function relayerWallet() {
