@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { usePrivy } from "@privy-io/react-auth";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
 import { usePublicClient, useBalance, useWriteContract } from "wagmi";
@@ -36,7 +37,10 @@ function RegisterInner() {
   const address = auth.address ?? (preview ? ("0x71C7656EC7ab88b098defB751B7401B5f6d8976F" as const) : undefined);
   const publicClient = usePublicClient();
   const { writeContractAsync } = useWriteContract();
-  const { data: balance } = useBalance({ address });
+  const { data: balance, refetch: refetchBalance } = useBalance({ address });
+  const { getAccessToken } = usePrivy();
+  const [fundFailed, setFundFailed] = useState(false);
+  const fundTried = useRef(false);
   const registry = registryAddress();
 
   const [step, setStep] = useState(0);
@@ -60,6 +64,23 @@ function RegisterInner() {
   }, [step, meta, units, expiry]);
 
   const noFunds = balance !== undefined && balance.value === 0n;
+
+  // New wallets get a little test ETH automatically, so producers never see a faucet.
+  useEffect(() => {
+    if (preview || !auth.authenticated || !address || !noFunds || fundTried.current) return;
+    fundTried.current = true;
+    (async () => {
+      try {
+        const token = await getAccessToken();
+        const res = await fetch("/api/fund", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ address }) });
+        const out = (await res.json().catch(() => ({}))) as { status?: string };
+        if (out.status === "funded" || out.status === "enough") await refetchBalance();
+        else setFundFailed(true);
+      } catch {
+        setFundFailed(true);
+      }
+    })();
+  }, [preview, auth.authenticated, address, noFunds, getAccessToken, refetchBalance]);
   const working = stage !== null;
 
   async function saveDetails(d: Pick<Done, "batchId" | "txHash" | "leaves" | "meta">) {
@@ -268,7 +289,8 @@ function RegisterInner() {
                     </button>
                   )}
                 </div>
-                {noFunds && (
+                {noFunds && !fundFailed && !preview && <p className="mt-2 text-ink-600">Setting up your account…</p>}
+                {noFunds && (fundFailed || preview) && (
                   <p className="mt-2 text-warning-700">This wallet has no test ETH, so it can&apos;t pay the small network fee yet. <a className="font-semibold underline" href={FAUCET} target="_blank" rel="noreferrer">Get free test ETH</a> using the address above.</p>
                 )}
               </div>
