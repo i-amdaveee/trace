@@ -74,6 +74,7 @@ function Detail({ batch, transfers, onChanged }: { batch: BatchRow; transfers: T
             {producer.profile?.website_verified && host && (
               <a href={producer.profile.website ?? "#"} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-success-600"><BadgeCheck className="h-4 w-4" aria-hidden /> Verified website · {host}</a>
             )}
+            {producer.profile?.trace_approved && <span className="inline-flex items-center gap-1 font-semibold text-brand-700"><BadgeCheck className="h-4 w-4" aria-hidden /> Approved by Trace</span>}
             {producer.profile && <span>@{producer.profile.username}</span>}
             <span>{producer.batches} {producer.batches === 1 ? "batch" : "batches"} registered{producer.recalled > 0 ? ` · ${producer.recalled} recalled` : ""}</span>
           </p>
