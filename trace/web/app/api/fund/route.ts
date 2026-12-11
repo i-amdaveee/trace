@@ -26,7 +26,11 @@ export async function POST(req: Request) {
   const secret = process.env.PRIVY_APP_SECRET;
   const relayer = relayerAccount();
   const wallet = relayerWallet();
-  if (!appId || !secret || !relayer || !wallet) return json({ status: "not_configured" }, 503);
+  if (!appId || !secret || !relayer || !wallet) {
+    const missing = [!appId && "NEXT_PUBLIC_PRIVY_APP_ID", !secret && "PRIVY_APP_SECRET", !relayer && "RELAYER_PRIVATE_KEY (needs a 0x prefix and 64 hex characters)"].filter(Boolean).join(", ");
+    console.error(`[fund] not configured: missing/invalid ${missing}`);
+    return json({ status: "not_configured", detail: missing }, 503);
+  }
 
   const token = req.headers.get("authorization")?.replace(/^Bearer\s+/i, "");
   if (!token) return json({ error: "sign_in_required" }, 401);
@@ -38,11 +42,20 @@ export async function POST(req: Request) {
   let userId: string;
   try {
     userId = (await privy.verifyAuthToken(token)).userId;
+  } catch (e) {
+    console.error("[fund] token check failed:", e instanceof Error ? e.message : e);
+    return json({ error: "token_rejected", detail: "Privy rejected the login token. Check PRIVY_APP_SECRET matches this Privy app." }, 401);
+  }
+  try {
     const user = await privy.getUserById(userId);
     const owns = user.linkedAccounts.some((a) => a.type === "wallet" && getAddress(a.address) === address);
-    if (!owns) return json({ error: "not_your_wallet" }, 403);
-  } catch {
-    return json({ error: "sign_in_required" }, 401);
+    if (!owns) {
+      console.error(`[fund] wallet ${address} not among user's linked wallets`);
+      return json({ error: "not_your_wallet", detail: "That wallet isn't linked to your login." }, 403);
+    }
+  } catch (e) {
+    console.error("[fund] user lookup failed:", e instanceof Error ? e.message : e);
+    return json({ error: "user_lookup_failed", detail: "Couldn't read your Privy account." }, 502);
   }
 
   const pub = getPublicClient();
@@ -51,13 +64,17 @@ export async function POST(req: Request) {
   if (!rateLimit(`fund:user:${userId}`, 3, 24 * 60 * 60_000) || !rateLimit("fund:global", 40, 60 * 60_000)) {
     return json({ status: "limit_reached" }, 429);
   }
-  if ((await pub.getBalance({ address: relayer.address })) < RESERVE + TOP_UP) return json({ status: "unavailable" }, 503);
+  if ((await pub.getBalance({ address: relayer.address })) < RESERVE + TOP_UP) {
+    console.error("[fund] relayer balance below reserve");
+    return json({ status: "unavailable", detail: "The funding wallet is low on test ETH." }, 503);
+  }
 
   try {
     const hash = await withRelayerLock(() => wallet.sendTransaction({ to: address, value: TOP_UP }));
     await pub.waitForTransactionReceipt({ hash, timeout: 45_000 });
     return json({ status: "funded", txHash: hash });
-  } catch {
-    return json({ status: "failed" }, 502);
+  } catch (e) {
+    console.error("[fund] sending failed:", e instanceof Error ? e.message : e);
+    return json({ status: "failed", detail: "The top-up transaction failed." }, 502);
   }
 }

@@ -41,6 +41,7 @@ function RegisterInner() {
   const { data: balance, refetch: refetchBalance } = useBalance({ address });
   const { getAccessToken } = usePrivy();
   const [fundFailed, setFundFailed] = useState(false);
+  const [fundNote, setFundNote] = useState<string | null>(null);
   const fundTried = useRef(false);
   const registry = registryAddress();
 
@@ -86,10 +87,14 @@ function RegisterInner() {
       try {
         const token = await getAccessToken();
         const res = await fetch("/api/fund", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` }, body: JSON.stringify({ address }) });
-        const out = (await res.json().catch(() => ({}))) as { status?: string };
+        const out = (await res.json().catch(() => ({}))) as { status?: string; error?: string; detail?: string };
         if (out.status === "funded" || out.status === "enough") await refetchBalance();
-        else setFundFailed(true);
+        else {
+          setFundNote(out.detail ?? out.status ?? out.error ?? `HTTP ${res.status}`);
+          setFundFailed(true);
+        }
       } catch {
+        setFundNote("Couldn't reach the server.");
         setFundFailed(true);
       }
     })();
@@ -298,7 +303,7 @@ function RegisterInner() {
                 </div>
                 {noFunds && !fundFailed && !preview && <p className="mt-2 text-ink-600">Setting up your account…</p>}
                 {noFunds && (fundFailed || preview) && (
-                  <p className="mt-2 text-warning-700">This wallet has no test ETH, so it can&apos;t pay the small network fee yet. <a className="font-semibold underline" href={FAUCET} target="_blank" rel="noreferrer">Get free test ETH</a> using the address above.</p>
+                  <p className="mt-2 text-warning-700">This wallet has no test ETH, so it can&apos;t pay the small network fee yet. <a className="font-semibold underline" href={FAUCET} target="_blank" rel="noreferrer">Get free test ETH</a> using the address above.{fundNote && !preview && <span className="mt-1 block text-xs text-ink-600">Why the automatic top-up didn&apos;t work: {fundNote}</span>}</p>
                 )}
               </div>
 
