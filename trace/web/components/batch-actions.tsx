@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { isAddress, keccak256, toBytes, type Hex } from "viem";
+import { getAddress, isAddress, keccak256, toBytes, type Hex } from "viem";
 import { usePublicClient, useWriteContract } from "wagmi";
 import { Ban, HandCoins, Loader2, UserCheck, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { batchRegistryAbi, registryAddress } from "@/lib/chain";
 import { derivedStatus, type BatchRow, type TransferRow } from "@/lib/batches";
+import { profileByUsername, USERNAME_RE } from "@/lib/profile";
 import { shortAddr } from "@/lib/format";
 import { friendlyTxError } from "@/lib/tx-error";
 import { useAuth } from "@/lib/use-auth";
@@ -22,6 +23,26 @@ export function BatchActions({ batch, transfers, onChanged }: { batch: BatchRow;
   const [open, setOpen] = useState<null | "transfer" | "recall">(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  /** Accepts a wallet address or @username and returns the wallet to hand over to. */
+  async function resolveRecipient(input: string): Promise<`0x${string}` | null> {
+    const t = input.trim();
+    if (isAddress(t)) return getAddress(t);
+    const name = t.replace(/^@/, "").toLowerCase();
+    if (!USERNAME_RE.test(name)) return null;
+    const p = await profileByUsername(name).catch(() => null);
+    return p ? getAddress(p.wallet) : null;
+  }
+
+  async function submitTransfer() {
+    setError(null);
+    setBusy(true);
+    const dest = await resolveRecipient(to);
+    setBusy(false);
+    if (!dest) return setError("We couldn't find that person. Check the username or wallet address.");
+    if (dest.toLowerCase() === me) return setError("That's you. Choose someone else.");
+    await run("proposeTransfer", [batch.batchId, dest]);
+  }
 
   const status = derivedStatus(batch);
   const live = status === "active" || status === "reported";
@@ -84,14 +105,14 @@ export function BatchActions({ batch, transfers, onChanged }: { batch: BatchRow;
         <Button variant="secondary" icon={<HandCoins className="h-4 w-4" />} onClick={() => setOpen("transfer")}>Hand over to someone</Button>
       )}
       {isHolder && !pending && open === "transfer" && (
-        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (isAddress(to)) void run("proposeTransfer", [batch.batchId, to]); }}>
+        <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); if (to.trim()) void submitTransfer(); }}>
           <label className="block text-sm font-semibold">
-            Their wallet address
-            <input value={to} onChange={(e) => setTo(e.target.value.trim())} placeholder="0x…" spellCheck={false} className="mt-2 block h-12 w-full rounded-full border border-line bg-white px-5 font-mono text-sm outline-none focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500" />
+            Their username or wallet address
+            <input value={to} onChange={(e) => setTo(e.target.value.trim())} placeholder="@username or 0x…" spellCheck={false} className="mt-2 block h-12 w-full rounded-full border border-line bg-white px-5 font-mono text-sm outline-none focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500" />
           </label>
-          <p className="text-xs text-ink-600">They&apos;ll need to accept before custody changes. Ask them to share the address from their Trace account.</p>
+          <p className="text-xs text-ink-600">They&apos;ll need to accept before custody changes. Ask them for their Trace username.</p>
           <div className="flex gap-2">
-            <Button type="submit" loading={busy} disabled={!isAddress(to)}>Send hand-over</Button>
+            <Button type="submit" loading={busy} disabled={!to.trim()}>Send hand-over</Button>
             <Button type="button" variant="ghost" onClick={() => setOpen(null)}>Cancel</Button>
           </div>
         </form>

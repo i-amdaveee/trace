@@ -2,22 +2,30 @@
 
 import { Suspense, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { usePrivy } from "@privy-io/react-auth";
 import { Loader2, Mail } from "lucide-react";
 import { GlassCard, PageShell } from "@/components/page-shell";
 import { Logo } from "@/components/app-header";
 import { Button } from "@/components/ui";
+import { getMyProfile } from "@/lib/profile";
 import { useAuth } from "@/lib/use-auth";
 
 function SignIn() {
   const { ready, authenticated, login } = useAuth();
   const router = useRouter();
+  const { getAccessToken } = usePrivy();
   const next = useSearchParams()?.get("next");
   // only follow in-app paths
   const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/my-batches";
 
   useEffect(() => {
-    if (ready && authenticated) router.replace(dest);
-  }, [ready, authenticated, router, dest]);
+    if (!ready || !authenticated) return;
+    // First time here? Set up a profile before anything else.
+    getAccessToken()
+      .then(getMyProfile)
+      .then((p) => router.replace(p ? dest : `/profile?next=${encodeURIComponent(dest)}`))
+      .catch(() => router.replace(dest));
+  }, [ready, authenticated, router, dest, getAccessToken]);
 
   return (
     <GlassCard className="text-center">

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePublicClient, useBalance, useWriteContract } from "wagmi";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, Minus, PackagePlus, Plus, Printer, TriangleAlert } from "lucide-react";
 import type { Hex } from "viem";
+import { getMyProfile } from "@/lib/profile";
 import { GlassCard, PageShell } from "@/components/page-shell";
 import { QrCode } from "@/components/qr-code";
 import { Button, buttonClass, Field } from "@/components/ui";
@@ -62,6 +63,18 @@ function RegisterInner() {
     }
     return null;
   }, [step, meta, units, expiry]);
+
+  // Prefill the producer name from the profile.
+  useEffect(() => {
+    if (preview || !auth.authenticated) return;
+    getAccessToken()
+      .then(getMyProfile)
+      .then((p) => {
+        const name = p?.company || p?.username;
+        if (name) setM((cur) => (cur.producerName ? cur : { ...cur, producerName: name }));
+      })
+      .catch(() => undefined);
+  }, [preview, auth.authenticated, getAccessToken]);
 
   const noFunds = balance !== undefined && balance.value === 0n;
 
