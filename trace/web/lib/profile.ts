@@ -1,5 +1,3 @@
-import { supabase } from "@/lib/supabase";
-
 export type Profile = { username: string; email: string; company: string; website: string; contact: string };
 export type PublicProfile = { username: string; wallet: string; company: string | null; website: string | null; contact: string | null };
 
@@ -44,6 +42,7 @@ export async function getMyProfile(token: string | null): Promise<Profile | null
 
 /** Public lookup by username, used to hand a batch over to "@name". */
 export async function profileByUsername(username: string): Promise<PublicProfile | null> {
+  const { supabase } = await import("@/lib/supabase"); // lazy: keeps the validation rules importable without Supabase env
   const { data } = await supabase.from("public_profiles").select("username,wallet,company,website,contact").ilike("username", username.trim().replace(/^@/, "")).maybeSingle();
   return (data as PublicProfile | null) ?? null;
 }
