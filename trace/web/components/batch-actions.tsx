@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { getAddress, isAddress, keccak256, toBytes, type Hex } from "viem";
 import { usePublicClient, useWriteContract } from "wagmi";
+import { baseSepolia } from "viem/chains";
 import { Ban, HandCoins, Loader2, UserCheck, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { batchRegistryAbi, registryAddress } from "@/lib/chain";
@@ -58,7 +59,7 @@ export function BatchActions({ batch, transfers, onChanged }: { batch: BatchRow;
     setBusy(true);
     setError(null);
     try {
-      const hash = await writeContractAsync({ address: registry, abi: batchRegistryAbi, functionName: fn, args } as never);
+      const hash = await writeContractAsync({ address: registry, abi: batchRegistryAbi, functionName: fn, args, chainId: baseSepolia.id } as never);
       await client.waitForTransactionReceipt({ hash });
       await fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ txHash: hash }) });
       setOpen(null);

@@ -7,6 +7,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { usePublicClient, useBalance, useWriteContract } from "wagmi";
 import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, Minus, PackagePlus, Plus, Printer, TriangleAlert } from "lucide-react";
 import type { Hex } from "viem";
+import { baseSepolia } from "viem/chains";
 import { getMyProfile } from "@/lib/profile";
 import { GlassCard, PageShell } from "@/components/page-shell";
 import { QrCode } from "@/components/qr-code";
@@ -132,6 +133,7 @@ function RegisterInner() {
         abi: batchRegistryAbi,
         functionName: "registerBatch",
         args: [salt, hashMetadata(meta), root, expirySec],
+        chainId: baseSepolia.id,
       });
       await publicClient.waitForTransactionReceipt({ hash: txHash });
       const batchId = computeBatchId(address, salt);
