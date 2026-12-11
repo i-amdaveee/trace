@@ -9,8 +9,8 @@ export const runtime = "nodejs";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
-type Row = { username: string; email: string; company: string | null; website: string | null; contact: string | null };
-const shape = (r: Row) => ({ username: r.username, email: r.email, company: r.company ?? "", website: r.website ?? "", contact: r.contact ?? "" });
+type Row = { username: string; email: string; company: string | null; website: string | null; contact: string | null; website_verified_at: string | null };
+const shape = (r: Row) => ({ username: r.username, email: r.email, company: r.company ?? "", website: r.website ?? "", contact: r.contact ?? "", websiteVerified: !!r.website_verified_at });
 
 /** Your own profile, email included. */
 export async function GET(req: Request) {
@@ -19,7 +19,7 @@ export async function GET(req: Request) {
   if (!auth) return json({ error: "sign_in_required" }, 401);
   const db = adminClient();
   if (!db) return json({ error: "not_configured" }, 503);
-  const { data } = await db.from("profiles").select("username,email,company,website,contact").eq("user_id", auth.userId).maybeSingle();
+  const { data } = await db.from("profiles").select("username,email,company,website,contact,website_verified_at").eq("user_id", auth.userId).maybeSingle();
   return json({ profile: data ? shape(data as Row) : null });
 }
 
@@ -52,8 +52,11 @@ export async function POST(req: Request) {
   const { data: taken } = await db.from("profiles").select("user_id").ilike("username", username).maybeSingle();
   if (taken && taken.user_id !== auth.userId) return json({ error: "username_taken", message: "That username is taken." }, 409);
 
+  // Changing the website cancels the old verification.
+  const { data: current } = await db.from("profiles").select("website").eq("user_id", auth.userId).maybeSingle();
+  const websiteChanged = !!current && (current.website ?? "") !== (website ?? "");
   const { error } = await db.from("profiles").upsert(
-    { user_id: auth.userId, wallet: wallet.toLowerCase(), username, email, company: company || null, website: website || null, contact: contact || null, updated_at: new Date().toISOString() },
+    { user_id: auth.userId, wallet: wallet.toLowerCase(), username, email, company: company || null, website: website || null, contact: contact || null, updated_at: new Date().toISOString(), ...(websiteChanged ? { website_verified_at: null } : {}) },
     { onConflict: "user_id" },
   );
   if (error) {
