@@ -43,6 +43,7 @@ export type BatchInfo = {
   expiry: number;
   createdAt: string;
   flagCount: number;
+  photo?: string | null;
 };
 
 export type ScanResult =
@@ -64,7 +65,7 @@ export async function lookupBatch(batchId: string): Promise<ScanResult> {
   const id = batchId.toLowerCase();
   const { data, error } = await supabase
     .from("batch_metadata")
-    .select("batch_id,product_name,category,description,producer_name,current_holder,num_units,expiry,created_at,status")
+    .select("batch_id,product_name,category,description,producer_name,current_holder,num_units,expiry,created_at,status,photo")
     .eq("batch_id", id)
     .maybeSingle();
 
@@ -84,6 +85,7 @@ export async function lookupBatch(batchId: string): Promise<ScanResult> {
     expiry: Number(data.expiry),
     createdAt: data.created_at,
     flagCount: flags?.flag_count ?? 0,
+    photo: data.photo ?? null,
   };
 
   if (data.status === "recalled") return { status: "recalled", batch };

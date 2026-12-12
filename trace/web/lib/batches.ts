@@ -13,6 +13,7 @@ export type BatchRow = {
   status: "active" | "recalled";
   createdAt: string;
   flagCount: number;
+  photo?: string | null;
 };
 
 export type TransferRow = { id: number; from: string; to: string; status: "proposed" | "accepted" | "cancelled"; txHash: string | null; createdAt: string };
@@ -20,13 +21,13 @@ export type TransferRow = { id: number; from: string; to: string; status: "propo
 import { derivedStatus, STATUS_HELP, STATUS_LABEL, type DerivedStatus } from "@/lib/batch-status";
 export { derivedStatus, STATUS_HELP, STATUS_LABEL, type DerivedStatus };
 
-const BASE_COLUMNS = "batch_id,product_name,category,description,producer_name,registrant,current_holder,num_units,expiry,created_at";
+const BASE_COLUMNS = "batch_id,product_name,category,description,producer_name,registrant,current_holder,num_units,expiry,created_at,photo";
 // `status` only exists once the second migration is applied; fall back without it so pages still load.
 const COLUMNS = `${BASE_COLUMNS},status`;
 
 type Raw = {
   batch_id: string; product_name: string; category: string; description: string; producer_name: string;
-  registrant: string; current_holder: string; num_units: number; expiry: number | string; status: string; created_at: string;
+  registrant: string; current_holder: string; num_units: number; expiry: number | string; status: string; created_at: string; photo?: string | null;
 };
 
 async function withFlags(rows: Raw[]): Promise<BatchRow[]> {
@@ -49,6 +50,7 @@ async function withFlags(rows: Raw[]): Promise<BatchRow[]> {
     status: r.status === "recalled" ? "recalled" : "active",
     createdAt: r.created_at,
     flagCount: counts.get(r.batch_id) ?? 0,
+    photo: r.photo ?? null,
   }));
 }
 

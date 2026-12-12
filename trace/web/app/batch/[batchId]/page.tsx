@@ -66,7 +66,11 @@ function Detail({ batch, transfers, onChanged }: { batch: BatchRow; transfers: T
   const host = producer?.profile?.website ? new URL(producer.profile.website).hostname : null;
   return (
     <>
-      <div className="rounded-[2rem] bg-white/90 p-6 shadow-[0_30px_80px_-30px_rgba(15,61,46,0.35)] backdrop-blur sm:p-8">
+      <div className="overflow-hidden rounded-[2rem] bg-white/90 p-6 shadow-[0_30px_80px_-30px_rgba(15,61,46,0.35)] backdrop-blur sm:p-8">
+        {batch.photo && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={batch.photo} alt={batch.productName} className="-mx-6 -mt-6 mb-5 h-56 w-[calc(100%+3rem)] max-w-none object-cover sm:-mx-8 sm:-mt-8 sm:h-72 sm:w-[calc(100%+4rem)]" />
+        )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><Badge variant={s}>{STATUS_LABEL[s]}</Badge><span className="text-sm text-ink-600">{STATUS_HELP[s]}</span></div>
         <h1 className="font-display mt-3 text-4xl leading-tight tracking-tight sm:text-5xl">{batch.productName}</h1>
         <p className="mt-1 text-ink-600">by {batch.producerName}</p>

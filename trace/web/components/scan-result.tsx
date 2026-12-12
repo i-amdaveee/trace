@@ -66,7 +66,14 @@ export function ScanResultView({ result, onReset }: { result: ScanResult; onRese
         {when && <p className="mt-1 text-sm text-ink-600">{result.status === "claimed_by_you" ? "You first scanned it" : "First scanned"} {when}</p>}
 
         {batch && (
-          <dl className="mx-auto mt-7 max-w-sm space-y-3 rounded-3xl bg-brand-100/60 p-5 text-left text-sm">
+          <dl className="mx-auto mt-7 max-w-sm space-y-3 overflow-hidden rounded-3xl bg-brand-100/60 p-5 text-left text-sm">
+            {batch.photo && (
+              <div className="-mx-5 -mt-5 mb-1">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={batch.photo} alt={`Official photo of ${batch.productName}`} className="h-44 w-full object-cover" />
+                <p className="bg-white/70 px-5 py-1.5 text-xs text-ink-600">Official photo from the maker. Does your pack match?</p>
+              </div>
+            )}
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wide text-ink-600">Product</dt>
               <dd className="font-display text-2xl">{batch.productName}</dd>

@@ -39,7 +39,7 @@ function Tile({ icon: Icon, label, value, suffix, hint, tone = "plain" }: { icon
 }
 
 const DEMO_MINE: BatchRow[] = [
-  { ...demoBatch, productName: "Single-origin coffee 250g", numUnits: 24 },
+  { ...demoBatch, productName: "Single-origin coffee 250g", numUnits: 24, photo: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' fill='%23e6f2ec'/><circle cx='32' cy='32' r='18' fill='%230f3d2e'/><circle cx='32' cy='32' r='8' fill='%23f2a900'/></svg>" },
   { ...demoBatch, batchId: "0x" + "cd34".repeat(16), productName: "Vitamin C serum 30ml", numUnits: 10, flagCount: 2 },
   { ...demoBatch, batchId: "0x" + "ef56".repeat(16), productName: "Trail runner sneakers", numUnits: 8, status: "recalled" },
 ];
