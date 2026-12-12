@@ -153,3 +153,30 @@
 @keyframes silk-move { from { transform: translate3d(0,0,0); } to { transform: translate3d(-100vw,0,0); } }
 .silk { animation: silk-move 60s linear infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .silk { animation: none !important; } }
+
+
+/* Privy's sign-in and confirmation windows, restyled to match Trace. */
+:root,
+#headlessui-portal-root {
+  --privy-border-radius-sm: 14px;
+  --privy-border-radius-md: 22px;
+  --privy-border-radius-mdlg: 26px;
+  --privy-border-radius-lg: 30px;
+  --privy-border-radius-full: 9999px;
+  --privy-color-accent: #0f3d2e;
+  --privy-color-accent-light: #1f7a5c;
+  --privy-color-accent-hover: #164d3a;
+  --privy-color-accent-dark: #0b2e22;
+  --privy-color-accent-darkest: #082219;
+  --privy-color-foreground: #1b2a24;
+  --privy-color-foreground-2: #5e6b66;
+  --privy-color-foreground-3: #5e6b66;
+  --privy-color-background: #ffffff;
+  --privy-color-background-2: #f1f6f3;
+  --privy-color-background-3: #e6f2ec;
+  --privy-color-error: #b3261e;
+  --privy-color-error-light: #fde8e6;
+}
+#privy-dialog {
+  font-family: var(--font-manrope), system-ui, sans-serif;
+}
