@@ -28,7 +28,7 @@ export default function BatchesPage() {
         <FlowBackground />
         <div className="relative z-10 mx-auto max-w-2xl">
           <h1 className="font-display text-5xl tracking-tight sm:text-6xl">Registered <em className="text-brand-700">batches</em></h1>
-          <p className="mt-2 max-w-md text-ink-600">Everything producers have registered on Trace. Open one to see its history.</p>
+          <p className="mt-2 max-w-md text-ink-600">Everything producers have registered on Trace. Open one to see its history. <Link href="/how-it-works#labels" className="font-semibold text-brand-700 underline">What do the labels mean?</Link></p>
 
           <label className="relative mt-6 block">
             <span className="sr-only">Search batches</span>

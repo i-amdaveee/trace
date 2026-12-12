@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { Badge } from "@/components/ui";
-import { derivedStatus, STATUS_LABEL, type BatchRow } from "@/lib/batches";
+import { derivedStatus, STATUS_HELP, STATUS_LABEL, type BatchRow } from "@/lib/batches";
 import { fmtDate, shortId } from "@/lib/format";
 
 export function BatchCard({ b, note }: { b: BatchRow; note?: string }) {
@@ -11,7 +11,7 @@ export function BatchCard({ b, note }: { b: BatchRow; note?: string }) {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="font-display truncate text-2xl leading-tight">{b.productName}</h3>
-          <Badge variant={s}>{STATUS_LABEL[s]}</Badge>
+          <span title={STATUS_HELP[s]}><Badge variant={s}>{STATUS_LABEL[s]}</Badge></span>
         </div>
         <p className="mt-1 truncate text-sm text-ink-600">{b.producerName} · {b.category} · {b.numUnits} units · {fmtDate(b.createdAt)}</p>
         <p className="mt-0.5 font-mono text-xs text-ink-600/80">{shortId(b.batchId)}</p>

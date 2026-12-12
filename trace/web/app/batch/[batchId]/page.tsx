@@ -7,7 +7,7 @@ import { ArrowLeft, BadgeCheck, ExternalLink, Flag, PackageSearch } from "lucide
 import { BatchActions } from "@/components/batch-actions";
 import { FlowBackground } from "@/components/flow-background";
 import { Badge, buttonClass, Skeleton } from "@/components/ui";
-import { derivedStatus, getBatch, STATUS_LABEL, type BatchRow, type TransferRow } from "@/lib/batches";
+import { derivedStatus, getBatch, STATUS_HELP, STATUS_LABEL, type BatchRow, type TransferRow } from "@/lib/batches";
 import { EXPLORER } from "@/lib/chain";
 import { fmtDate, shortAddr, shortId } from "@/lib/format";
 import { DEV, demoBatch, demoTransfers } from "@/lib/demo";
@@ -66,7 +66,7 @@ function Detail({ batch, transfers, onChanged }: { batch: BatchRow; transfers: T
   return (
     <>
       <div className="rounded-[2rem] bg-white/90 p-6 shadow-[0_30px_80px_-30px_rgba(15,61,46,0.35)] backdrop-blur sm:p-8">
-        <Badge variant={s}>{STATUS_LABEL[s]}</Badge>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1"><Badge variant={s}>{STATUS_LABEL[s]}</Badge><span className="text-sm text-ink-600">{STATUS_HELP[s]}</span></div>
         <h1 className="font-display mt-3 text-4xl leading-tight tracking-tight sm:text-5xl">{batch.productName}</h1>
         <p className="mt-1 text-ink-600">by {batch.producerName}</p>
         {producer && (

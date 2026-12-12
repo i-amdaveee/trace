@@ -66,6 +66,7 @@ export default function Home() {
             <p className="mt-3 max-w-md text-sm text-white/60">
               Proof lives on a public record. The product details stay readable and simple.
             </p>
+            <Link href="/how-it-works" className={buttonClass("accent", "mt-6")}>See how it works</Link>
           </Reveal>
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ icon: Icon, title, body }, i) => (
