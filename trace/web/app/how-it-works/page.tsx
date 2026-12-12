@@ -115,7 +115,8 @@ const sample: BatchInfo = {
 
 const scenarios: { key: string; label: string; result: ScanResult }[] = [
   { key: "first", label: "First scan", result: { status: "claimed", batch: sample } },
-  { key: "again", label: "Scanned before", result: { status: "already_claimed", batch: sample, claimedAt: 1797000000 } },
+  { key: "you", label: "You, again", result: { status: "claimed_by_you", batch: sample, claimedAt: Math.floor(Date.now() / 1000) - 3600 * 26 } },
+  { key: "again", label: "Someone else's", result: { status: "already_claimed", batch: sample, claimedAt: Math.floor(Date.now() / 1000) - 3600 * 5 } },
   { key: "recalled", label: "Recalled", result: { status: "recalled", batch: sample } },
   { key: "reported", label: "Reported", result: { status: "reported", batch: { ...sample, flagCount: 2 } } },
   { key: "unknown", label: "Not in the record", result: { status: "not_found" } },

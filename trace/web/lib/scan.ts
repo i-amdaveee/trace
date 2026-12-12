@@ -1,3 +1,4 @@
+import { recallClaim, rememberClaim } from "@/lib/claim-memory";
 import { supabase } from "@/lib/supabase";
 
 export type ScanTarget = { batchId: string; unitCode?: string };
@@ -48,6 +49,7 @@ export type ScanResult =
   | { status: "verified"; batch: BatchInfo; note?: string }
   | { status: "claimed"; batch: BatchInfo; txHash?: string }
   | { status: "already_claimed"; batch: BatchInfo; claimedAt?: number }
+  | { status: "claimed_by_you"; batch: BatchInfo; claimedAt?: number }
   | { status: "invalid_code"; batch: BatchInfo }
   | { status: "recalled"; batch: BatchInfo }
   | { status: "reported"; batch: BatchInfo }
@@ -106,8 +108,14 @@ export async function runScan(target: ScanTarget): Promise<ScanResult> {
     });
     const out = (await res.json().catch(() => ({}))) as { status?: string; txHash?: string; claimedAt?: number; message?: string };
     switch (out.status) {
-      case "claimed": return { status: "claimed", batch: info.batch, txHash: out.txHash };
-      case "already_claimed": return { status: "already_claimed", batch: info.batch, claimedAt: out.claimedAt };
+      case "claimed":
+        rememberClaim(target.batchId, target.unitCode, out.claimedAt ?? Math.floor(Date.now() / 1000));
+        return { status: "claimed", batch: info.batch, txHash: out.txHash };
+      case "already_claimed": {
+        const mine = recallClaim(target.batchId, target.unitCode);
+        if (mine) return { status: "claimed_by_you", batch: info.batch, claimedAt: mine };
+        return { status: "already_claimed", batch: info.batch, claimedAt: out.claimedAt };
+      }
       case "invalid_code": return { status: "invalid_code", batch: info.batch };
       case "recalled": return { status: "recalled", batch: info.batch };
       case "expired": return { status: "expired", batch: info.batch };
