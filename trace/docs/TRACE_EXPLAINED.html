@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trace explained</title>
+<meta name="claude:search" content="An illustrated explainer of Trace, a product authenticity app. It covers the counterfeit problem with sourced statistics, how Trace's one-time QR codes work, which industries are most exposed, who it is for, what it does not solve, and future directions. Styled like a magazine feature in deep green and amber with inline diagrams and charts. Also known as a product overview, pitch brief or whitepaper.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a long magazine feature. Deep green sections frame the argument, pale paper carries the reading, amber marks the one thing to notice. */
+:root {
+  --green-900: #0f3d2e;
+  --green-700: #1f7a5c;
+  --green-100: #e6f2ec;
+  --amber: #f2a900;
+  --amber-100: #fff4d6;
+  --ink: #1b2a24;
+  --ink-2: #5e6b66;
+  --paper: #f6f8f5;
+  --line: #d6e0da;
+  --danger: #b3261e;
+  --danger-100: #fde8e6;
+  --font-display: "Instrument Serif", "Iowan Old Style", Georgia, serif;
+  --font-body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 17px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+img, svg { max-width: 100%; }
+a { color: var(--green-700); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: 1.04; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+h3 { font-size: 1.7rem; line-height: 1.12; }
+p { margin: 0; }
+.wrap { width: min(1080px, 100% - 32px); margin-inline: auto; }
+.read { max-width: 66ch; }
+
+/* top bar */
+.bar { position: sticky; top: 0; z-index: 20; background: rgba(246,248,245,.88); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.bar .wrap { display: flex; align-items: center; gap: 20px; height: 56px; }
+.brand { font-family: var(--font-display); font-size: 1.7rem; color: var(--green-900); text-decoration: none; display: flex; gap: 8px; align-items: center; }
+.bar nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; margin-left: auto; }
+.bar nav a { white-space: nowrap; text-decoration: none; color: var(--ink); font-size: 13.5px; font-weight: 600; padding: 6px 12px; border-radius: 999px; }
+.bar nav a:hover { background: var(--green-100); }
+
+/* hero */
+.hero { padding: 56px 0 24px; }
+.hero .wrap { display: grid; grid-template-columns: 1.1fr .9fr; gap: 40px; align-items: center; }
+.kicker { display: inline-flex; gap: 8px; align-items: center; font-size: 13px; font-weight: 700; color: var(--green-900); background: var(--green-100); padding: 6px 14px; border-radius: 999px; }
+.kicker i { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); display: inline-block; }
+.hero h1 { font-size: clamp(3.2rem, 8vw, 6.4rem); margin: 18px 0 16px; color: var(--ink); }
+.hero h1 em { color: var(--green-700); }
+.hero .lede { font-size: 1.25rem; color: var(--ink-2); max-width: 34ch; }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
+.facts span { font-size: 13px; font-weight: 600; border: 1px solid var(--line); background: #fff; padding: 6px 12px; border-radius: 999px; }
+
+/* sections */
+section { padding: 72px 0; }
+section.dark { background: var(--green-900); color: #eaf3ee; }
+section.dark a { color: var(--amber); }
+section.tint { background: var(--green-100); }
+.eyebrow { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--green-700); margin-bottom: 12px; display: flex; gap: 10px; align-items: center; }
+.dark .eyebrow { color: var(--amber); }
+.eyebrow b { font-family: var(--font-display); font-size: 1.6rem; letter-spacing: 0; font-weight: 400; }
+.sec-head { display: grid; gap: 14px; margin-bottom: 36px; }
+.sec-head p { color: var(--ink-2); font-size: 1.12rem; max-width: 62ch; }
+.dark .sec-head p { color: #b9d2c6; }
+.grid { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 24px; }
+.dark .card { background: rgba(255,255,255,.07); border-color: rgba(255,255,255,.12); }
+.card h3 { margin-bottom: 8px; }
+.card p { color: var(--ink-2); font-size: 15.5px; }
+.dark .card p { color: #b9d2c6; }
+.num { font-family: var(--font-display); color: var(--green-700); font-size: 1.6rem; }
+
+/* story */
+.story { display: grid; grid-template-columns: .95fr 1.05fr; gap: 40px; align-items: center; }
+.story blockquote { margin: 0; font-family: var(--font-display); font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.14; color: var(--green-900); }
+.story blockquote span { color: var(--ink-2); font-size: 1rem; font-family: var(--font-body); display: block; margin-top: 14px; line-height: 1.5; }
+.pain { display: grid; gap: 12px; margin-top: 26px; }
+.pain div { display: grid; grid-template-columns: 38px 1fr; gap: 14px; align-items: start; }
+.pain svg { margin-top: 2px; }
+.pain strong { display: block; }
+.pain p { color: var(--ink-2); font-size: 15.5px; }
+
+/* stat cards */
+.stat { display: flex; flex-direction: column; gap: 6px; }
+.stat .big { font-family: var(--font-display); font-size: 3.2rem; line-height: 1; color: var(--green-900); }
+.stat .big small { font-size: 1.3rem; color: var(--ink-2); }
+.stat .what { font-weight: 700; font-size: 15.5px; }
+.stat .src { font-size: 13px; color: var(--ink-2); }
+.grade { align-self: flex-start; font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; margin-top: 6px; }
+.g-strong { background: var(--green-100); color: var(--green-900); }
+.g-mid { background: var(--amber-100); color: #7a5600; }
+.g-weak { background: var(--danger-100); color: var(--danger); }
+.callout { border-left: 5px solid var(--amber); background: var(--amber-100); padding: 18px 22px; border-radius: 0 16px 16px 0; margin-top: 28px; max-width: 80ch; }
+.callout strong { display: block; margin-bottom: 4px; }
+.chartbox { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 22px; margin-top: 16px; overflow-x: auto; }
+.chartbox h3 { margin-bottom: 4px; }
+.chartbox .sub { color: var(--ink-2); font-size: 14.5px; margin-bottom: 14px; }
+.chart { min-width: 640px; width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .tick { fill: var(--ink-2); font-size: 12px; font-family: var(--font-body); }
+.chart .axis { fill: var(--ink-2); font-size: 12.5px; font-weight: 600; font-family: var(--font-body); }
+.chart .rowlab { fill: var(--ink); font-size: 14px; font-weight: 700; font-family: var(--font-body); }
+.chart .rowsrc { fill: var(--ink-2); font-size: 12px; font-family: var(--font-body); }
+.chart .bar { fill: var(--green-700); }
+.chart .bar.amber { fill: var(--amber); }
+.chart .bar.upto { fill: var(--green-700); opacity: .55; }
+.chart .mid { fill: #fff; stroke: var(--green-900); stroke-width: 3; }
+.chart .val { fill: var(--ink); font-size: 13.5px; font-weight: 700; font-family: var(--font-body); font-variant-numeric: tabular-nums; }
+.chart .val.inner { fill: #fff; }
+
+/* diagrams */
+.fig { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 18px; }
+.fig figcaption, .figcap { color: var(--ink-2); font-size: 13.5px; margin-top: 10px; }
+.dark .fig { background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.14); }
+.dark .figcap { color: #b9d2c6; }
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 14px; counter-reset: s; margin-top: 18px; }
+.flow li { list-style: none; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 18px; position: relative; }
+.flow li::before { counter-increment: s; content: counter(s); font-family: var(--font-display); font-size: 2rem; color: var(--amber); display: block; line-height: 1; margin-bottom: 8px; }
+.flow strong { display: block; color: #fff; margin-bottom: 4px; }
+.flow span { color: #b9d2c6; font-size: 14.5px; line-height: 1.5; display: block; }
+ol.flow { padding: 0; margin: 18px 0 0; }
+
+/* results */
+.results { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 14px; }
+.res { background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px; display: grid; gap: 8px; align-content: start; }
+.res .ic { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; }
+.res h3 { font-size: 1.45rem; }
+.res p { color: var(--ink-2); font-size: 15px; line-height: 1.55; }
+.ok .ic { background: var(--green-100); color: var(--green-700); }
+.warn .ic { background: var(--amber-100); color: #7a5600; }
+.bad .ic { background: var(--danger-100); color: var(--danger); }
+.neu .ic { background: #eceeed; color: var(--ink-2); }
+
+/* tables */
+.tablewrap { overflow-x: auto; background: #fff; border: 1px solid var(--line); border-radius: 22px; }
+table { border-collapse: collapse; width: 100%; min-width: 760px; font-size: 15px; }
+th, td { text-align: left; padding: 16px 18px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 12.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); background: var(--paper); }
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; width: 18%; }
+.fit { display: inline-block; font-size: 12px; font-weight: 800; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+.fit.hi { background: var(--green-100); color: var(--green-900); }
+.fit.md { background: var(--amber-100); color: #7a5600; }
+.small { font-size: 13.5px; color: var(--ink-2); }
+
+/* not solved + future */
+.limit { display: grid; grid-template-columns: 44px 1fr; gap: 16px; background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 20px; }
+.limit .x { width: 44px; height: 44px; border-radius: 50%; background: var(--danger-100); color: var(--danger); display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+.limit h3 { font-size: 1.4rem; margin-bottom: 4px; }
+.limit p { color: var(--ink-2); font-size: 15.5px; }
+.limit .fix { margin-top: 8px; font-size: 14.5px; color: var(--green-900); font-weight: 600; }
+.road { display: grid; gap: 14px; }
+.step { display: grid; grid-template-columns: 120px 1fr; gap: 20px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); border-radius: 20px; padding: 22px; }
+.step .when { font-family: var(--font-display); font-size: 1.7rem; color: var(--amber); line-height: 1.1; }
+.step h3 { color: #fff; margin-bottom: 6px; font-size: 1.6rem; }
+.step p { color: #b9d2c6; font-size: 15.5px; }
+.chip { display: inline-block; margin-top: 10px; font-size: 12px; font-weight: 800; letter-spacing: .04em; padding: 4px 10px; border-radius: 999px; }
+.chip.no { background: rgba(127,184,159,.25); color: #bfe6d3; }
+.chip.yes { background: rgba(242,169,0,.2); color: var(--amber); }
+
+/* sources */
+.sources { columns: 2; column-gap: 40px; font-size: 14.5px; padding-left: 20px; }
+.sources li { break-inside: avoid; margin-bottom: 12px; color: var(--ink-2); }
+.sources a { font-weight: 700; }
+
+footer { padding: 40px 0 64px; color: var(--ink-2); font-size: 14px; }
+
+@media (max-width: 900px) {
+  .hero .wrap, .story { grid-template-columns: 1fr; }
+  .g3, .results { grid-template-columns: 1fr; }
+  .g2 { grid-template-columns: 1fr; }
+  .flow { grid-template-columns: 1fr; }
+  .step { grid-template-columns: 1fr; gap: 6px; }
+  .sources { columns: 1; }
+  section { padding: 56px 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wave { stroke-dasharray: 900; stroke-dashoffset: 900; animation: draw 2.4s ease-out forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Trace explained, back to top">
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#0f3d2e"/><path d="M5 15c3-5 6-5 9 0s6 5 9 0 3-3 4-3" stroke="#f2a900" stroke-width="2.4" stroke-linecap="round"/><path d="M5 21c3-5 6-5 9 0s6 5 9 0 3-3 4-3" stroke="#7fb89f" stroke-width="2.4" stroke-linecap="round"/></svg>
+      trace
+    </a>
+    <nav aria-label="Sections">
+      <a href="#problem">The problem</a>
+      <a href="#scale">The numbers</a>
+      <a href="#how">How it works</a>
+      <a href="#unique">What is different</a>
+      <a href="#industries">Industries</a>
+      <a href="#customers">Who it is for</a>
+      <a href="#limits">What it can't do</a>
+      <a href="#future">Next</a>
+      <a href="#sources">Sources</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- HERO -->
+<div class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker"><i></i> Product explainer · researched December 2026</span>
+      <h1>Is this product <em>real</em>?</h1>
+      <p class="lede">Trace gives every unit of a product its own one-time code, so a buyer can check in seconds, with no app and no wallet.</p>
+      <div class="facts">
+        <span>Runs on a test network today</span>
+        <span>Up to 200 units per batch</span>
+        <span>Buyers need no account</span>
+      </div>
+    </div>
+    <figure class="fig" style="margin:0">
+      <svg viewBox="0 0 520 340" role="img" aria-labelledby="h1t h1d">
+        <title id="h1t">Two identical bottles on a shelf</title>
+        <desc id="h1d">One bottle is genuine and one is a copy. Nothing on the outside tells them apart. A question mark floats between them.</desc>
+        <rect width="520" height="340" rx="18" fill="#e6f2ec"/>
+        <path class="wave" d="M-10 90c60-50 120-50 180 0s120 50 180 0 120-50 180 0" stroke="#f2a900" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path class="wave" d="M-10 120c60-50 120-50 180 0s120 50 180 0 120-50 180 0" stroke="#7fb89f" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <rect x="40" y="282" width="440" height="14" rx="7" fill="#0f3d2e"/>
+        <g id="bottle">
+          <rect x="157" y="76" width="46" height="22" rx="6" fill="#0f3d2e"/>
+          <rect x="164" y="96" width="32" height="46" rx="8" fill="#1f7a5c"/>
+          <rect x="128" y="130" width="104" height="152" rx="26" fill="#1f7a5c"/>
+          <rect x="140" y="170" width="80" height="78" rx="10" fill="#fff"/>
+          <rect x="150" y="182" width="60" height="8" rx="4" fill="#0f3d2e"/>
+          <rect x="150" y="198" width="44" height="6" rx="3" fill="#7fb89f"/>
+          <rect x="150" y="212" width="52" height="6" rx="3" fill="#7fb89f"/>
+          <rect x="150" y="226" width="30" height="6" rx="3" fill="#7fb89f"/>
+        </g>
+        <use href="#bottle" x="160"/>
+        <circle cx="260" cy="70" r="26" fill="#f2a900"/>
+        <text x="260" y="81" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-size="36" fill="#0f3d2e">?</text>
+      </svg>
+      <figcaption class="figcap">Two packs, identical on the outside. A fake only needs to look right.</figcaption>
+    </figure>
+  </div>
+</div>
+
+<!-- 1 PROBLEM -->
+<section id="problem">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>01</b> The real-life pain</div>
+      <h2>You cannot tell by looking.</h2>
+      <p>A shopper picks up a bottle of face serum, a phone charger or a pack of tablets. It looks right, the price looks fair, the label has the right logo. The shopper has no way to check, and the first sign of a fake is often a rash, a dead battery or a sick child.</p>
+    </div>
+    <div class="story">
+      <div>
+        <blockquote>“If it looks real and costs what it should, how would I ever know?”
+          <span>An illustrative buyer. This is the question every counterfeit relies on never being answered.</span>
+        </blockquote>
+        <div class="pain">
+          <div>
+            <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="#e6f2ec"/><circle cx="19" cy="15" r="5" fill="#0f3d2e"/><path d="M9 31c1-6 5-9 10-9s9 3 10 9" fill="#0f3d2e"/></svg>
+            <p><strong>Buyers</strong>Pay full price for something unsafe or useless, and have no proof to take to the seller.</p>
+          </div>
+          <div>
+            <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="#fff4d6"/><rect x="10" y="12" width="18" height="16" rx="3" fill="#0f3d2e"/><rect x="14" y="8" width="10" height="6" rx="2" fill="#f2a900"/></svg>
+            <p><strong>Producers</strong>Lose sales to copies, then lose trust when a buyer blames the real brand for the fake's failure.</p>
+          </div>
+          <div>
+            <svg width="38" height="38" viewBox="0 0 38 38" aria-hidden="true"><circle cx="19" cy="19" r="19" fill="#e6f2ec"/><path d="M8 24h22M11 24l3-9h10l3 9" stroke="#0f3d2e" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="14" cy="27" r="2.4" fill="#0f3d2e"/><circle cx="25" cy="27" r="2.4" fill="#0f3d2e"/></svg>
+            <p><strong>Shops and distributors</strong>Cannot prove where a pallet came from, so one bad supplier can taint an honest business.</p>
+          </div>
+        </div>
+      </div>
+      <figure class="fig" style="margin:0">
+        <svg viewBox="0 0 520 300" role="img" aria-labelledby="p1t p1d">
+          <title id="p1t">A product's path from maker to buyer with gaps</title>
+          <desc id="p1d">Maker, distributor, shop and buyer in a row. After the maker the trail goes dark, and the buyer ends up with a question mark.</desc>
+          <rect width="520" height="300" rx="18" fill="#f6f8f5"/>
+          <g font-family="Manrope, system-ui, sans-serif" font-size="13" font-weight="700" fill="#1b2a24" text-anchor="middle">
+            <circle cx="70" cy="110" r="38" fill="#0f3d2e"/><text x="70" y="115" fill="#fff">Maker</text>
+            <circle cx="215" cy="110" r="38" fill="#fff" stroke="#d6e0da" stroke-width="2"/><text x="215" y="115" font-size="12">Distributor</text>
+            <circle cx="360" cy="110" r="38" fill="#fff" stroke="#d6e0da" stroke-width="2"/><text x="360" y="115">Shop</text>
+            <circle cx="470" cy="110" r="38" fill="#f2a900"/><text x="470" y="115">Buyer</text>
+          </g>
+          <path d="M112 110H173" stroke="#1f7a5c" stroke-width="4" stroke-linecap="round"/>
+          <path d="M257 110H318" stroke="#b3b9b6" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
+          <path d="M402 110H428" stroke="#b3b9b6" stroke-width="3" stroke-dasharray="3 9" stroke-linecap="round"/>
+          <g font-family="Manrope, system-ui, sans-serif" font-size="13" fill="#5e6b66" text-anchor="middle">
+            <text x="215" y="176">Who handled it?</text>
+            <text x="360" y="176">Where did it come from?</text>
+            <text x="470" y="176">Is it real?</text>
+          </g>
+          <rect x="60" y="214" width="400" height="56" rx="14" fill="#fff4d6"/>
+          <text x="260" y="248" text-anchor="middle" font-family="Instrument Serif, Georgia, serif" font-size="25" fill="#0f3d2e">The trail goes dark after the maker.</text>
+        </svg>
+        <figcaption class="figcap">Today a product's history stops at the factory door. Trace keeps it going.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- 2 SCALE -->
+<section id="scale" class="tint">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>02</b> How big is it?</div>
+      <h2>Large, and measured badly.</h2>
+      <p>Counterfeiting is hidden by design, so every figure is an estimate. These are the best anchors I could verify, each marked for how far to trust it. The global figure is the value of fakes in trade, not the money makers lost.</p>
+    </div>
+
+    <div class="grid g3">
+      <div class="card stat">
+        <div class="big">$467<small> billion</small></div>
+        <div class="what">Value of counterfeit goods in world trade, 2021</div>
+        <div class="src">OECD and EUIPO, “Mapping Global Trade in Fakes 2025”. The 2019 edition said $464 billion.</div>
+        <span class="grade g-strong">Strong · official, customs-based</span>
+      </div>
+      <div class="card stat">
+        <div class="big">2.3<small>%</small></div>
+        <div class="what">Share of all world imports that are fake. 4.7% for the EU</div>
+        <div class="src">OECD and EUIPO, same report. China and Hong Kong account for about 62% of seized items.</div>
+        <span class="grade g-strong">Strong · official, customs-based</span>
+      </div>
+      <div class="card stat">
+        <div class="big">1 in 10</div>
+        <div class="what">Medical products in low- and middle-income countries are substandard or falsified</div>
+        <div class="src">WHO, 2017, from 100+ studies in 88 countries (48,000 samples). Still WHO's headline figure.</div>
+        <span class="grade g-mid">Moderate · modelled, from 2017</span>
+      </div>
+      <div class="card stat">
+        <div class="big">$30.5<small> billion</small></div>
+        <div class="what">Spent each year on substandard and falsified medical products</div>
+        <div class="src">WHO fact sheet.</div>
+        <span class="grade g-mid">Moderate · estimate</span>
+      </div>
+      <div class="card stat">
+        <div class="big">€60<small> billion</small></div>
+        <div class="what">Yearly EU sales lost to counterfeiting across 13 sectors</div>
+        <div class="src">EUIPO, 2018 study (reported in the Irish Times). A 2019 update used 11 sectors and found 7.4% of sales lost.</div>
+        <span class="grade g-mid">Moderate · sector study, dated</span>
+      </div>
+      <div class="card stat">
+        <div class="big">$10–50<small> billion</small></div>
+        <div class="what">Yearly cost of food fraud, depending on the source</div>
+        <div class="src">The popular “$30–40 billion” traces to one 2013 PwC projection, per the UK Food Standards Agency.</div>
+        <span class="grade g-weak">Weak · loosely sourced</span>
+      </div>
+    </div>
+
+    <div class="chartbox">
+      <h3>How much of trade is fake</h3>
+      <p class="sub">Fake goods as a share of imports, 2021 data. One unit, one scale.</p>
+      <svg viewBox="0 0 800 190" role="img" aria-labelledby="c2t c2d" class="chart"><title id="c2t">Share of imports that are counterfeit</title><desc id="c2d">Counterfeit goods are 2.3 percent of world imports and 4.7 percent of EU imports.</desc><line x1="170.0" y1="14" x2="170.0" y2="128" class="grid"/><text x="170.0" y="150" class="tick" text-anchor="middle">0%</text><line x1="274.0" y1="14" x2="274.0" y2="128" class="grid"/><text x="274.0" y="150" class="tick" text-anchor="middle">1%</text><line x1="378.0" y1="14" x2="378.0" y2="128" class="grid"/><text x="378.0" y="150" class="tick" text-anchor="middle">2%</text><line x1="482.0" y1="14" x2="482.0" y2="128" class="grid"/><text x="482.0" y="150" class="tick" text-anchor="middle">3%</text><line x1="586.0" y1="14" x2="586.0" y2="128" class="grid"/><text x="586.0" y="150" class="tick" text-anchor="middle">4%</text><line x1="690.0" y1="14" x2="690.0" y2="128" class="grid"/><text x="690.0" y="150" class="tick" text-anchor="middle">5%</text><text x="0" y="44" class="rowlab">World imports</text><rect x="170" y="30" width="239.2" height="28" rx="14" class="bar"/><text x="421.2" y="50" class="val">2.3%</text><text x="0" y="96" class="rowlab">EU imports</text><rect x="170" y="82" width="488.8" height="28" rx="14" class="bar amber"/><text x="670.8" y="102" class="val">4.7%</text><text x="430" y="182" class="axis" text-anchor="middle">Share of imports that are fake goods</text></svg>
+    </div>
+
+    <div class="chartbox">
+      <h3>What bad medicines cost in lives</h3>
+      <p class="sub">Modelled deaths per year from poor-quality or falsified medicines. Bars show each study's published range (an interquartile range for the 2015 study); the ringed dot marks its central estimate where given. “Up to” bars show an upper figure only.</p>
+      <svg viewBox="0 0 940 372" role="img" aria-labelledby="c1t c1d" class="chart"><title id="c1t">Modelled deaths per year linked to substandard or falsified medicines</title><desc id="c1d">Range bars from five studies. Values run from 64,000 to 267,000 deaths a year.</desc><line x1="330.0" y1="34" x2="330.0" y2="300" class="grid"/><text x="330.0" y="324" class="tick" text-anchor="middle">0k</text><line x1="423.3" y1="34" x2="423.3" y2="300" class="grid"/><text x="423.3" y="324" class="tick" text-anchor="middle">50k</text><line x1="516.7" y1="34" x2="516.7" y2="300" class="grid"/><text x="516.7" y="324" class="tick" text-anchor="middle">100k</text><line x1="610.0" y1="34" x2="610.0" y2="300" class="grid"/><text x="610.0" y="324" class="tick" text-anchor="middle">150k</text><line x1="703.3" y1="34" x2="703.3" y2="300" class="grid"/><text x="703.3" y="324" class="tick" text-anchor="middle">200k</text><line x1="796.7" y1="34" x2="796.7" y2="300" class="grid"/><text x="796.7" y="324" class="tick" text-anchor="middle">250k</text><line x1="890.0" y1="34" x2="890.0" y2="300" class="grid"/><text x="890.0" y="324" class="tick" text-anchor="middle">300k</text><text x="610" y="354" class="axis" text-anchor="middle">Estimated deaths per year</text><text x="0" y="57" class="rowlab">Child pneumonia, from poor antibiotics</text><text x="0" y="74" class="rowsrc">WHO / Univ. of Edinburgh model, 2017</text><rect x="464.4" y="44" width="181.1" height="22" rx="11" class="bar"/><text x="655.5" y="60" class="val">72,000–169,000</text><text x="0" y="107" class="rowlab">Malaria, sub-Saharan Africa</text><text x="0" y="124" class="rowsrc">WHO / LSHTM model, 2017</text><rect x="449.5" y="94" width="175.5" height="22" rx="11" class="bar"/><circle cx="546.5" cy="105" r="6" class="mid"/><text x="634.9" y="110" class="val">64,000–158,000</text><text x="0" y="157" class="rowlab">Under-5 malaria, 39 countries</text><text x="0" y="174" class="rowsrc">Peer-reviewed study, 2015</text><rect x="500.9" y="144" width="117.9" height="22" rx="11" class="bar"/><circle cx="558.4" cy="155" r="6" class="mid"/><text x="628.8" y="160" class="val">91,577–154,736</text><text x="0" y="207" class="rowlab">Malaria, sub-Saharan Africa</text><text x="0" y="224" class="rowsrc">UNODC assessment, 2023</text><rect x="330.0" y="194" width="498.4" height="22" rx="11" class="bar upto"/><text x="816.4" y="210" class="val inner" text-anchor="end">up to 267,000</text><text x="0" y="257" class="rowlab">Child pneumonia</text><text x="0" y="274" class="rowsrc">UNODC assessment, 2023</text><rect x="330.0" y="244" width="316.0" height="22" rx="11" class="bar upto"/><text x="634.0" y="260" class="val inner" text-anchor="end">up to 169,271</text></svg>
+      <p class="small" style="margin-top:12px">All five are model-based. They differ in method, year and region, so read them as an order of magnitude: tens of thousands to a couple of hundred thousand deaths a year. The WHO authors said lack of data means their numbers indicate scale only.</p>
+    </div>
+
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card stat">
+        <div class="big">39<small>%</small></div>
+        <div class="what">of Europeans have wondered whether something they bought was genuine. 52% among the young</div>
+        <div class="src">EUIPO perception study, 2023. 13% say they bought fakes on purpose in the past year.</div>
+        <span class="grade g-strong">Strong · survey</span>
+      </div>
+      <div class="card stat">
+        <div class="big">KSh 153–800<small> billion</small></div>
+        <div class="what">Yearly loss to counterfeits in Kenya, according to the Anti-Counterfeit Authority</div>
+        <div class="src">The Authority gave both figures in 2025 and also said about 1 in 5 products sold in Kenya is fake. The press reports do not reconcile the two totals.</div>
+        <span class="grade g-weak">Weak · figures disagree</span>
+      </div>
+    </div>
+
+    <div class="callout">
+      <strong>The honest answer on “value lost per year”</strong>
+      No single verified global number exists. The OECD's $467 billion is the best official anchor, and it measures what fakes are worth in trade. Brand owners' lost sales, health costs and tax losses sit on top of that and are measured separately, mostly by sector and region.
+    </div>
+  </div>
+</section>
+
+<!-- 3 HOW IT WORKS -->
+<section id="how" class="dark">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>03</b> How Trace solves it</div>
+      <h2>One unit, one code, one first scan.</h2>
+      <p>Trace gives each item its own secret QR code. The first time anyone scans it, the code is used up and recorded on a public ledger. If the same code shows up again, something is wrong.</p>
+    </div>
+
+    <ol class="flow">
+      <li><strong>Register</strong><span>The maker describes the product once and chooses how many units. The batch is recorded on a public ledger.</span></li>
+      <li><strong>Make codes</strong><span>Trace creates a unique random code for every unit, in the maker's own browser.</span></li>
+      <li><strong>Label</strong><span>The maker prints the QR codes and attaches one to each pack, ideally hidden under a scratch-off layer.</span></li>
+      <li><strong>Hand over</strong><span>When the batch moves to a distributor or shop, the sender hands it over and the receiver accepts. Every step is logged.</span></li>
+      <li><strong>Scan</strong><span>A buyer scans the code. Trace answers in plain words: genuine, already used, recalled, or not found.</span></li>
+    </ol>
+
+    <div class="grid g2" style="margin-top:28px">
+      <figure class="fig" style="margin:0">
+        <svg viewBox="0 0 520 300" role="img" aria-labelledby="q1t q1d">
+          <title id="q1t">What is inside a unit's QR code</title>
+          <desc id="q1d">A QR code links to a batch and holds one secret unit code. Only a fingerprint of the secret is stored on Trace's server.</desc>
+          <rect width="520" height="300" rx="18" fill="#fff"/>
+          <rect x="14" y="14" width="196" height="196" rx="14" fill="#fff" stroke="#d6e0da"/>
+          <g fill="#0f3d2e"><rect x="76" y="20" width="7" height="7"/><rect x="83" y="20" width="7" height="7"/><rect x="97" y="20" width="7" height="7"/><rect x="111" y="20" width="7" height="7"/><rect x="118" y="20" width="7" height="7"/><rect x="132" y="20" width="7" height="7"/><rect x="76" y="27" width="7" height="7"/><rect x="83" y="27" width="7" height="7"/><rect x="90" y="27" width="7" height="7"/><rect x="97" y="27" width="7" height="7"/><rect x="111" y="27" width="7" height="7"/><rect x="118" y="27" width="7" height="7"/><rect x="83" y="34" width="7" height="7"/><rect x="97" y="34" width="7" height="7"/><rect x="111" y="34" width="7" height="7"/><rect x="118" y="34" width="7" height="7"/><rect x="125" y="34" width="7" height="7"/><rect x="132" y="34" width="7" height="7"/><rect x="83" y="41" width="7" height="7"/><rect x="104" y="41" width="7" height="7"/><rect x="118" y="41" width="7" height="7"/><rect x="125" y="41" width="7" height="7"/><rect x="132" y="41" width="7" height="7"/><rect x="83" y="48" width="7" height="7"/><rect x="90" y="48" width="7" height="7"/><rect x="104" y="48" width="7" height="7"/><rect x="111" y="48" width="7" height="7"/><rect x="132" y="48" width="7" height="7"/><rect x="104" y="55" width="7" height="7"/><rect x="118" y="55" width="7" height="7"/><rect x="125" y="55" width="7" height="7"/><rect x="76" y="62" width="7" height="7"/><rect x="90" y="62" width="7" height="7"/><rect x="125" y="62" width="7" height="7"/><rect x="90" y="69" width="7" height="7"/><rect x="111" y="69" width="7" height="7"/><rect x="125" y="69" width="7" height="7"/><rect x="41" y="76" width="7" height="7"/><rect x="48" y="76" width="7" height="7"/><rect x="62" y="76" width="7" height="7"/><rect x="69" y="76" width="7" height="7"/><rect x="76" y="76" width="7" height="7"/><rect x="83" y="76" width="7" height="7"/><rect x="90" y="76" width="7" height="7"/><rect x="104" y="76" width="7" height="7"/><rect x="111" y="76" width="7" height="7"/><rect x="118" y="76" width="7" height="7"/><rect x="132" y="76" width="7" height="7"/><rect x="139" y="76" width="7" height="7"/><rect x="174" y="76" width="7" height="7"/><rect x="181" y="76" width="7" height="7"/><rect x="188" y="76" width="7" height="7"/><rect x="34" y="83" width="7" height="7"/><rect x="41" y="83" width="7" height="7"/><rect x="48" y="83" width="7" height="7"/><rect x="55" y="83" width="7" height="7"/><rect x="76" y="83" width="7" height="7"/><rect x="83" y="83" width="7" height="7"/><rect x="90" y="83" width="7" height="7"/><rect x="97" y="83" width="7" height="7"/><rect x="146" y="83" width="7" height="7"/><rect x="181" y="83" width="7" height="7"/><rect x="188" y="83" width="7" height="7"/><rect x="20" y="90" width="7" height="7"/><rect x="34" y="90" width="7" height="7"/><rect x="41" y="90" width="7" height="7"/><rect x="48" y="90" width="7" height="7"/><rect x="55" y="90" width="7" height="7"/><rect x="62" y="90" width="7" height="7"/><rect x="69" y="90" width="7" height="7"/><rect x="76" y="90" width="7" height="7"/><rect x="83" y="90" width="7" height="7"/><rect x="90" y="90" width="7" height="7"/><rect x="97" y="90" width="7" height="7"/><rect x="104" y="90" width="7" height="7"/><rect x="125" y="90" width="7" height="7"/><rect x="132" y="90" width="7" height="7"/><rect x="139" y="90" width="7" height="7"/><rect x="146" y="90" width="7" height="7"/><rect x="153" y="90" width="7" height="7"/><rect x="174" y="90" width="7" height="7"/><rect x="188" y="90" width="7" height="7"/><rect x="20" y="97" width="7" height="7"/><rect x="27" y="97" width="7" height="7"/><rect x="34" y="97" width="7" height="7"/><rect x="48" y="97" width="7" height="7"/><rect x="55" y="97" width="7" height="7"/><rect x="76" y="97" width="7" height="7"/><rect x="90" y="97" width="7" height="7"/><rect x="125" y="97" width="7" height="7"/><rect x="132" y="97" width="7" height="7"/><rect x="139" y="97" width="7" height="7"/><rect x="167" y="97" width="7" height="7"/><rect x="174" y="97" width="7" height="7"/><rect x="48" y="104" width="7" height="7"/><rect x="62" y="104" width="7" height="7"/><rect x="69" y="104" width="7" height="7"/><rect x="76" y="104" width="7" height="7"/><rect x="83" y="104" width="7" height="7"/><rect x="90" y="104" width="7" height="7"/><rect x="111" y="104" width="7" height="7"/><rect x="139" y="104" width="7" height="7"/><rect x="146" y="104" width="7" height="7"/><rect x="153" y="104" width="7" height="7"/><rect x="160" y="104" width="7" height="7"/><rect x="167" y="104" width="7" height="7"/><rect x="20" y="111" width="7" height="7"/><rect x="41" y="111" width="7" height="7"/><rect x="76" y="111" width="7" height="7"/><rect x="83" y="111" width="7" height="7"/><rect x="97" y="111" width="7" height="7"/><rect x="118" y="111" width="7" height="7"/><rect x="125" y="111" width="7" height="7"/><rect x="146" y="111" width="7" height="7"/><rect x="153" y="111" width="7" height="7"/><rect x="160" y="111" width="7" height="7"/><rect x="181" y="111" width="7" height="7"/><rect x="34" y="118" width="7" height="7"/><rect x="48" y="118" width="7" height="7"/><rect x="55" y="118" width="7" height="7"/><rect x="90" y="118" width="7" height="7"/><rect x="111" y="118" width="7" height="7"/><rect x="118" y="118" width="7" height="7"/><rect x="125" y="118" width="7" height="7"/><rect x="132" y="118" width="7" height="7"/><rect x="146" y="118" width="7" height="7"/><rect x="153" y="118" width="7" height="7"/><rect x="160" y="118" width="7" height="7"/><rect x="174" y="118" width="7" height="7"/><rect x="181" y="118" width="7" height="7"/><rect x="27" y="125" width="7" height="7"/><rect x="62" y="125" width="7" height="7"/><rect x="69" y="125" width="7" height="7"/><rect x="76" y="125" width="7" height="7"/><rect x="83" y="125" width="7" height="7"/><rect x="97" y="125" width="7" height="7"/><rect x="104" y="125" width="7" height="7"/><rect x="125" y="125" width="7" height="7"/><rect x="153" y="125" width="7" height="7"/><rect x="167" y="125" width="7" height="7"/><rect x="174" y="125" width="7" height="7"/><rect x="41" y="132" width="7" height="7"/><rect x="76" y="132" width="7" height="7"/><rect x="90" y="132" width="7" height="7"/><rect x="125" y="132" width="7" height="7"/><rect x="153" y="132" width="7" height="7"/><rect x="160" y="132" width="7" height="7"/><rect x="167" y="132" width="7" height="7"/><rect x="174" y="132" width="7" height="7"/><rect x="181" y="132" width="7" height="7"/><rect x="188" y="132" width="7" height="7"/><rect x="97" y="139" width="7" height="7"/><rect x="118" y="139" width="7" height="7"/><rect x="139" y="139" width="7" height="7"/><rect x="153" y="139" width="7" height="7"/><rect x="181" y="139" width="7" height="7"/><rect x="188" y="139" width="7" height="7"/><rect x="83" y="146" width="7" height="7"/><rect x="90" y="146" width="7" height="7"/><rect x="97" y="146" width="7" height="7"/><rect x="111" y="146" width="7" height="7"/><rect x="125" y="146" width="7" height="7"/><rect x="132" y="146" width="7" height="7"/><rect x="139" y="146" width="7" height="7"/><rect x="160" y="146" width="7" height="7"/><rect x="188" y="146" width="7" height="7"/><rect x="76" y="153" width="7" height="7"/><rect x="83" y="153" width="7" height="7"/><rect x="97" y="153" width="7" height="7"/><rect x="104" y="153" width="7" height="7"/><rect x="111" y="153" width="7" height="7"/><rect x="132" y="153" width="7" height="7"/><rect x="139" y="153" width="7" height="7"/><rect x="167" y="153" width="7" height="7"/><rect x="174" y="153" width="7" height="7"/><rect x="188" y="153" width="7" height="7"/><rect x="76" y="160" width="7" height="7"/><rect x="104" y="160" width="7" height="7"/><rect x="118" y="160" width="7" height="7"/><rect x="132" y="160" width="7" height="7"/><rect x="139" y="160" width="7" height="7"/><rect x="160" y="160" width="7" height="7"/><rect x="167" y="160" width="7" height="7"/><rect x="181" y="160" width="7" height="7"/><rect x="188" y="160" width="7" height="7"/><rect x="76" y="167" width="7" height="7"/><rect x="83" y="167" width="7" height="7"/><rect x="90" y="167" width="7" height="7"/><rect x="97" y="167" width="7" height="7"/><rect x="104" y="167" width="7" height="7"/><rect x="118" y="167" width="7" height="7"/><rect x="132" y="167" width="7" height="7"/><rect x="139" y="167" width="7" height="7"/><rect x="146" y="167" width="7" height="7"/><rect x="153" y="167" width="7" height="7"/><rect x="160" y="167" width="7" height="7"/><rect x="181" y="167" width="7" height="7"/><rect x="188" y="167" width="7" height="7"/><rect x="83" y="174" width="7" height="7"/><rect x="97" y="174" width="7" height="7"/><rect x="118" y="174" width="7" height="7"/><rect x="146" y="174" width="7" height="7"/><rect x="174" y="174" width="7" height="7"/><rect x="181" y="174" width="7" height="7"/><rect x="188" y="174" width="7" height="7"/><rect x="76" y="181" width="7" height="7"/><rect x="83" y="181" width="7" height="7"/><rect x="97" y="181" width="7" height="7"/><rect x="104" y="181" width="7" height="7"/><rect x="111" y="181" width="7" height="7"/><rect x="139" y="181" width="7" height="7"/><rect x="146" y="181" width="7" height="7"/><rect x="153" y="181" width="7" height="7"/><rect x="160" y="181" width="7" height="7"/><rect x="167" y="181" width="7" height="7"/><rect x="174" y="181" width="7" height="7"/><rect x="181" y="181" width="7" height="7"/><rect x="90" y="188" width="7" height="7"/><rect x="104" y="188" width="7" height="7"/><rect x="111" y="188" width="7" height="7"/><rect x="118" y="188" width="7" height="7"/><rect x="125" y="188" width="7" height="7"/><rect x="132" y="188" width="7" height="7"/><rect x="146" y="188" width="7" height="7"/><rect x="160" y="188" width="7" height="7"/><rect x="167" y="188" width="7" height="7"/><rect x="174" y="188" width="7" height="7"/><rect x="181" y="188" width="7" height="7"/><rect x="188" y="188" width="7" height="7"/></g><rect x="20" y="20" width="49" height="49" fill="#0f3d2e"/><rect x="27" y="27" width="35" height="35" fill="#fff"/><rect x="34" y="34" width="21" height="21" fill="#0f3d2e"/><rect x="146" y="20" width="49" height="49" fill="#0f3d2e"/><rect x="153" y="27" width="35" height="35" fill="#fff"/><rect x="160" y="34" width="21" height="21" fill="#0f3d2e"/><rect x="20" y="146" width="49" height="49" fill="#0f3d2e"/><rect x="27" y="153" width="35" height="35" fill="#fff"/><rect x="34" y="160" width="21" height="21" fill="#0f3d2e"/>
+          <g font-family="Manrope, system-ui, sans-serif" fill="#1b2a24">
+            <rect x="14" y="228" width="492" height="52" rx="12" fill="#e6f2ec"/>
+            <text x="28" y="250" font-size="11.5" font-family="ui-monospace, Menlo, monospace" fill="#0f3d2e">trace.app/scan?batch=<tspan fill="#1f7a5c" font-weight="700">0x9f3a…c41</tspan>&amp;code=<tspan fill="#b97f00" font-weight="700">0x51c7…e08</tspan></text>
+            <text x="28" y="268" font-size="11.5" fill="#5e6b66">One link per unit, printed as a QR code</text>
+            <line x1="214" y1="62" x2="262" y2="62" stroke="#1f7a5c" stroke-width="2"/><circle cx="214" cy="62" r="4" fill="#1f7a5c"/>
+            <text x="268" y="58" font-size="14" font-weight="800">Batch id</text>
+            <text x="268" y="76" font-size="12.5" fill="#5e6b66">Which batch the unit belongs to.</text>
+            <line x1="214" y1="122" x2="262" y2="122" stroke="#f2a900" stroke-width="2"/><circle cx="214" cy="122" r="4" fill="#f2a900"/>
+            <text x="268" y="118" font-size="14" font-weight="800">Secret unit code</text>
+            <text x="268" y="136" font-size="12.5" fill="#5e6b66">32 random bytes. Unique to this unit.</text>
+            <line x1="214" y1="178" x2="262" y2="178" stroke="#0f3d2e" stroke-width="2"/><circle cx="214" cy="178" r="4" fill="#0f3d2e"/>
+            <text x="268" y="174" font-size="14" font-weight="800">Kept off the server</text>
+            <text x="268" y="192" font-size="12.5" fill="#5e6b66">Only a fingerprint is stored.</text>
+          </g>
+        </svg>
+        <figcaption class="figcap">The code is a random secret, not a serial number, so nobody can guess the next one.</figcaption>
+      </figure>
+
+      <figure class="fig" style="margin:0">
+        <svg viewBox="0 0 520 300" role="img" aria-labelledby="l1t l1d">
+          <title id="l1t">The life of one unit's code</title>
+          <desc id="l1d">A code starts unused. The first scan marks it genuine and used. Any later scan from someone else shows already used, possible copy.</desc>
+          <rect width="520" height="300" rx="18" fill="#fff"/>
+          <g font-family="Manrope, system-ui, sans-serif" text-anchor="middle">
+            <rect x="24" y="30" width="472" height="62" rx="16" fill="#e6f2ec"/>
+            <circle cx="62" cy="61" r="14" fill="#fff" stroke="#1f7a5c" stroke-width="3"/>
+            <text x="270" y="56" font-size="15" font-weight="800" fill="#0f3d2e">Unused</text>
+            <text x="270" y="76" font-size="12.5" fill="#5e6b66">Printed and attached. Nobody has scanned it.</text>
+            <path d="M260 96v26" stroke="#1f7a5c" stroke-width="3" stroke-linecap="round"/><path d="M252 114l8 9 8-9" stroke="#1f7a5c" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="352" y="114" font-size="12" font-weight="700" fill="#1f7a5c" text-anchor="start">First scan</text>
+            <rect x="24" y="130" width="472" height="62" rx="16" fill="#0f3d2e"/>
+            <circle cx="62" cy="161" r="14" fill="#1f7a5c"/><path d="M55 161l5 5 9-10" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="270" y="156" font-size="15" font-weight="800" fill="#fff">Genuine, now used</text>
+            <text x="270" y="176" font-size="12.5" fill="#b9d2c6">Recorded on the public ledger with the time.</text>
+            <path d="M260 196v26" stroke="#b97f00" stroke-width="3" stroke-linecap="round"/><path d="M252 214l8 9 8-9" stroke="#b97f00" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="352" y="214" font-size="12" font-weight="700" fill="#b97f00" text-anchor="start">Any later scan</text>
+            <rect x="24" y="230" width="472" height="56" rx="16" fill="#fff4d6"/>
+            <circle cx="62" cy="258" r="14" fill="#f2a900"/><text x="62" y="264" font-size="17" font-weight="800" fill="#0f3d2e">!</text>
+            <text x="270" y="253" font-size="15" font-weight="800" fill="#0f3d2e">Already used, possible copy</text>
+            <text x="270" y="272" font-size="12.5" fill="#5e6b66">Shows when it was first scanned.</text>
+          </g>
+        </svg>
+        <figcaption class="figcap">A copied code has already been spent by whoever scanned first.</figcaption>
+      </figure>
+    </div>
+
+    <div class="sec-head" style="margin-top:56px">
+      <h2 style="font-size:2.4rem">What a buyer sees</h2>
+      <p>Every answer is a plain sentence, with the product, the maker and, when the maker added one, an official photo to compare with the pack in hand.</p>
+    </div>
+    <div class="results">
+      <div class="res ok"><div class="ic">✓</div><h3>Genuine</h3><p>First scan of a valid unit. It is now marked as used, so a copy of this code will not pass. The same person scanning again still sees genuine.</p></div>
+      <div class="res warn"><div class="ic">!</div><h3>Already used</h3><p>Someone scanned it before. If that was the shop or a friend, it can be fine. If not, the pack may be a copy. The first-scan time is shown.</p></div>
+      <div class="res bad"><div class="ic">×</div><h3>Recalled</h3><p>The maker has pulled the batch for a defect or safety problem. Buyers are told not to use it.</p></div>
+      <div class="res warn"><div class="ic">⚑</div><h3>Reported</h3><p>Shoppers on different devices flagged a problem with this batch. A caution appears with the number of reports.</p></div>
+      <div class="res bad"><div class="ic">?</div><h3>Invalid code</h3><p>The batch is real, but this code belongs to no unit in it. Likely a fake or a typo.</p></div>
+      <div class="res neu"><div class="ic">–</div><h3>Not found or expired</h3><p>Not in the record, or past its expiry date. Not found does not prove a fake: the product may just not use Trace.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 WHAT IT SOLVES / UNIQUE -->
+<section id="unique">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>04</b> What it solves, and what is different</div>
+      <h2>Copy detection built into the code.</h2>
+      <p>Trace sits in <strong>product authentication and supply-chain traceability</strong>, next to brand protection, serialization and digital product passports. Most tools in that field ask buyers to install an app or trust a logo. Trace asks for neither.</p>
+    </div>
+
+    <div class="grid g2">
+      <div class="card"><h3>It solves</h3>
+        <p><strong>Buyers can check.</strong> One scan gives a plain answer, with no account and no wallet.<br>
+        <strong>Copies get caught.</strong> A reused code stands out, so duplicates show themselves.<br>
+        <strong>Handovers leave a trail.</strong> Custody moves from maker to shop on record.<br>
+        <strong>Recalls reach buyers.</strong> A recalled batch warns whoever scans it.<br>
+        <strong>Reports add up.</strong> Different devices flagging a batch raises a visible caution.</p>
+      </div>
+      <div class="card"><h3>It does not need</h3>
+        <p>A buyer's app, wallet, login or gas fee. A producer's technical team: they sign in with email and a small amount of test currency is added for them. Special printing: any printer makes the QR sheet.</p>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-top:16px">
+      <div class="card"><span class="num">i</span><h3>Per-unit, one-time</h3><p>Each unit's code can be claimed once. That makes cloning a detectable event instead of an invisible one.</p></div>
+      <div class="card"><span class="num">ii</span><h3>Tiny public record</h3><p>A whole batch is committed with one short fingerprint on the ledger. Anyone can check a unit belongs to it without Trace revealing the other units.</p></div>
+      <div class="card"><span class="num">iii</span><h3>Codes stay private</h3><p>Secrets are made in the maker's browser and printed. The server keeps only their fingerprints, so a database leak does not leak working codes.</p></div>
+      <div class="card"><span class="num">iv</span><h3>Buyer pays nothing</h3><p>A server wallet submits the claim and covers the network fee, so scanning costs the buyer nothing and needs no setup.</p></div>
+      <div class="card"><span class="num">v</span><h3>Safe against sniping</h3><p>Claims use a two-step commit-then-reveal, so someone watching the network cannot grab a code in flight.</p></div>
+      <div class="card"><span class="num">vi</span><h3>Producers earn trust</h3><p>Makers can verify their website, which adds a badge, and their name is locked for 14 days after it is set to limit impersonation.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 INDUSTRIES -->
+<section id="industries" class="tint">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>05</b> The biggest targets</div>
+      <h2>Where fakes cluster.</h2>
+      <p>The OECD and EUIPO rank products by how often customs seize them. Health and food carry the highest risk to people. The last column is my own judgement of how well Trace fits today.</p>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Industry</th><th>Evidence of exposure</th><th>Why it matters</th><th>Trace fit now</th></tr></thead>
+        <tbody>
+          <tr><td>Footwear, clothing, leather goods</td><td>Among the most seized categories. In the EU, over €28 billion of sales lost a year, 9.7% of the sector (EUIPO 2019, as reported).</td><td>The largest sector by sales and jobs. Buyers often can't tell.</td><td><span class="fit hi">High</span></td></tr>
+          <tr><td>Electronics and electrical goods</td><td>Among the most seized. Jewellery and electronics carried the highest value of small-parcel fakes in 2019.</td><td>Fake chargers and batteries are a fire and shock risk.</td><td><span class="fit md">Medium-high</span></td></tr>
+          <tr><td>Medicines and medical products</td><td>1 in 10 substandard or falsified in low- and middle-income countries. $30.5 billion spent a year (WHO).</td><td>Direct harm and deaths. Rich markets already enforce their own serialization laws.</td><td><span class="fit md">High need, needs approval</span></td></tr>
+          <tr><td>Food and drink</td><td>Food fraud: $10–50 billion a year, loosely sourced. Spirits and wine: €2.7 billion a year lost in Europe (2018 study).</td><td>Premium packaged goods such as coffee, honey, oil and spirits are copied for their brand.</td><td><span class="fit hi">High</span></td></tr>
+          <tr><td>Cosmetics and personal care</td><td>Part of EUIPO's first sector study. Its 2019 update found lost sales had not fallen here, unlike most sectors. I did not find a euro total.</td><td>Skin, eye and allergy harm from unknown ingredients.</td><td><span class="fit hi">High</span></td></tr>
+          <tr><td>Farm inputs, building materials, health goods in emerging markets</td><td>Kenya's Anti-Counterfeit Authority lists health, agriculture and construction among its key sectors, and says about 1 in 5 products sold there is fake.</td><td>A fake seed or fertiliser costs a whole season. Local brands cannot afford heavy tracking systems.</td><td><span class="fit md">Medium</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small" style="margin-top:12px">Caveat from the OECD: seizure data shows what customs inspect and report, so some categories look bigger because they are checked more.</p>
+  </div>
+</section>
+
+<!-- 6 CUSTOMERS -->
+<section id="customers">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>06</b> Who it is for</div>
+      <h2>Four kinds of people.</h2>
+      <p>The paying customer is the maker, because fakes cost them money. The buyer is the one who makes the product worth labelling.</p>
+    </div>
+    <div class="grid g2">
+      <div class="card"><h3>Small and mid-size producers</h3><p>The core customer. They have a brand worth copying and no budget for enterprise tracking. Think roasters, honey and oil producers, skincare labs, small electronics and farm-input brands. Starting in markets where fakes are common gives the clearest benefit.</p></div>
+      <div class="card"><h3>Distributors and retailers</h3><p>They want proof that stock came from the maker, and a recall path if a batch goes bad. The hand-over trail gives them both.</p></div>
+      <div class="card"><h3>Everyday buyers</h3><p>In Europe, 39% have wondered whether a purchase was genuine, and 52% of young people. They are the ones scanning, and they need an answer that takes seconds and no setup.</p></div>
+      <div class="card"><h3>Regulators, marketplaces and watchdogs</h3><p>Later customers. Anti-counterfeit agencies, e-commerce platforms and consumer groups can read the public record and the report counts, if the product earns their trust first.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 LIMITS -->
+<section id="limits" class="tint">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>07</b> What Trace does not solve</div>
+      <h2>Honest limits.</h2>
+      <p>A product authenticity tool that overclaims is its own kind of fake. These are the gaps, with what reduces each.</p>
+    </div>
+    <div class="grid g2">
+      <div class="limit"><div class="x">×</div><div><h3>A copied code on a copied pack</h3><p>The QR code is not physically bound to the product. A counterfeiter can photograph a real code, print it on fakes, and scan first. Whoever scans first sees genuine.</p><p class="fix">Reduces it: scratch-off or inside-pack codes, tamper-evident labels, and showing the first-scan time to later scanners.</p></div></div>
+      <div class="limit"><div class="x">×</div><div><h3>Quality and safety of the product</h3><p>Trace proves a unit was issued by a maker and not used before. It does not test what is inside. A genuine but substandard medicine still passes.</p><p class="fix">Needs lab testing and regulators, which Trace does not replace.</p></div></div>
+      <div class="limit"><div class="x">×</div><div><h3>Products that are not registered</h3><p>“Not found” means only that Trace has no record. It does not mean fake, and Trace cannot flag counterfeits of brands that never joined.</p><p class="fix">Grows with adoption by makers and marketplaces.</p></div></div>
+      <div class="limit"><div class="x">×</div><div><h3>A dishonest maker</h3><p>Anyone can register a batch, including a counterfeiter under a made-up brand. The ledger proves who registered it, not that they are who they say.</p><p class="fix">Reduces it: website verification, free-hosting domains blocked, one account per domain, name lock, and a manual “approved” flag.</p></div></div>
+      <div class="limit"><div class="x">×</div><div><h3>Sales of fakes and diversion</h3><p>Trace does not take down listings, stop grey-market resale, or catch real goods sold in the wrong country.</p><p class="fix">Needs marketplace and customs partnerships.</p></div></div>
+      <div class="limit"><div class="x">×</div><div><h3>Legal standing and scale today</h3><p>It runs on a public test network, is labelled as not an official or regulatory system, caps batches at 200 units, and relies on one server wallet to submit claims.</p><p class="fix">A production network, audits and more relayers come before real-world use.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 FUTURE -->
+<section id="future" class="dark">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>08</b> Approaches for later</div>
+      <h2>Where Trace could go.</h2>
+      <p>Some steps are engineering. Others depend on laws, licences or partners, marked below. Timelines are my suggestions, not commitments.</p>
+    </div>
+    <div class="road">
+      <div class="step"><div class="when">Next</div><div><h3>Bind the code to the pack</h3><p>Scratch-off labels, tamper-evident stickers and NFC tags make a copied QR code far less useful. This is the biggest improvement to the core promise.</p><span class="chip no">No permit needed</span></div></div>
+      <div class="step"><div class="when">Next</div><div><h3>Production network and hardening</h3><p>Move off the test network, get the contract audited, add more relayers, and sponsor producers' fees properly instead of topping up wallets.</p><span class="chip no">No permit needed</span></div></div>
+      <div class="step"><div class="when">Soon</div><div><h3>Speak the retail standard</h3><p>GS1 is moving retail checkouts to read 2D codes, including QR codes with a GS1 Digital Link, by the end of 2027. Encoding Trace links that way lets one code serve the till and the authenticity check.</p><span class="chip no">Standards alignment, no permit</span></div></div>
+      <div class="step"><div class="when">Soon</div><div><h3>Checkpoint scans along the chain</h3><p>Let distributors and shops record a scan that does not use up the code. That adds a real movement trail and spots gaps.</p><span class="chip no">No permit needed</span></div></div>
+      <div class="step"><div class="when">Later</div><div><h3>Scan-pattern alerts</h3><p>Many scans of one code from far-apart places is a clone signal. Using location needs consent and care under data-protection laws such as the EU's GDPR and Kenya's Data Protection Act.</p><span class="chip yes">Privacy law applies</span></div></div>
+      <div class="step"><div class="when">Later</div><div><h3>Digital product passports</h3><p>The EU's ecodesign rules (Regulation 2024/1781) bring product-by-product passports carried on a QR code or similar. Batteries come first, with a deadline of February 2027. Trace could act as a verification layer if it meets the data and registry rules.</p><span class="chip yes">Regulation-driven</span></div></div>
+      <div class="step"><div class="when">Later</div><div><h3>Medicines, the hardest and most valuable</h3><p>The EU and US already require serialized packs checked against official databases. Trace would have to plug into those systems or be approved by the medicines regulator, and could not replace them.</p><span class="chip yes">Needs regulator approval</span></div></div>
+      <div class="step"><div class="when">Later</div><div><h3>Marketplace and regulator tools</h3><p>An API so online marketplaces can show a verified badge, and dashboards for anti-counterfeit agencies and customs.</p><span class="chip yes">Needs partner agreements</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- SOURCES -->
+<section id="sources">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="eyebrow"><b>09</b> Sources and how sure we are</div>
+      <h2>Where the numbers come from.</h2>
+      <p>Every figure comes from the sources below, retrieved in December 2026 and stated as those sources report it. I read the reported figures, not each full study. Where sources disagreed, the page says so. I could not retrieve a euro total for cosmetics, and I did not verify a global figure for the total cost of counterfeiting to makers.</p>
+    </div>
+    <ol class="sources">
+      <li><a href="https://www.oecd.org/en/about/news/press-releases/2025/05/global-trade-in-fake-goods-reached-USD-467-billion-posing-risks-to-consumer-safety-and-compromising-intellectual-property">OECD press release, May 2025</a> and the report <a href="https://www.oecd.org/en/publications/mapping-global-trade-in-fakes-2025_94d3b29f-en.html">Mapping Global Trade in Fakes 2025</a>. Supports $467 billion, 2.3% of world imports, 4.7% of EU imports, about 62% from China and Hong Kong.</li>
+      <li><a href="https://www.oecd.org/en/publications/global-trade-in-fakes_74c81154-en/full-report/component-8.html">OECD and EUIPO, Global Trade in Fakes (2021)</a>. Supports the most-seized product categories.</li>
+      <li><a href="https://www.who.int/news/item/28-11-2017-1-in-10-medical-products-in-developinG-countries-is-substandard-or-falsified">WHO, 2017: 1 in 10 medical products in developing countries</a>. Supports the 1 in 10 figure and the study base.</li>
+      <li><a href="https://www.npr.org/sections/goatsandsoda/2017/11/29/567229552/bad-drugs-are-a-major-globalproblem-who-reports">NPR on the WHO report, 2017</a>. Supports the death estimates and the $30.5 billion spend.</li>
+      <li><a href="https://pubmed.ncbi.nlm.nih.gov/25897068/">Renschler et al., 2015, under-five deaths and poor-quality antimalarials</a>. Supports 122,350 (91,577–154,736).</li>
+      <li><a href="https://news.un.org/en/story/2023/02/1133062">UN News on the UNODC 2023 assessment</a>. Supports the higher malaria and pneumonia figures.</li>
+      <li><a href="https://www.food.gov.uk/sites/default/files/media/document/the-cost-of-food-crime.pdf">UK Food Standards Agency, The Cost of Food Crime</a>. Supports the tracing of the $30–40 billion food fraud figure to a 2013 projection.</li>
+      <li><a href="https://www.irishtimes.com/business/innovation/eu-may-be-losing-60bn-in-annual-sales-through-ip-theft-in-goods-and-services-1.3914540">Irish Times on the EUIPO 2018 study</a>, and <a href="https://www.sztnh.gov.hu/sites/default/files/spring_campaign_press_release_final_en_uk.pdf">EUIPO campaign release (via the Hungarian IP office)</a>. Support €60 billion and the €28 billion, 9.7% clothing figure.</li>
+      <li><a href="https://www.pressreader.com/malta/malta-independent/20180608/281573766391540">Malta Independent on EUIPO spirits and wine</a>. Supports €2.7 billion.</li>
+      <li><a href="https://intellectual-property-helpdesk.ec.europa.eu/news-events/news/euipo-publishes-new-study-european-citizens-and-intellectual-property-perception-awareness-and-2023-06-12_en">EUIPO perception study 2023</a> and <a href="https://www.rte.ie/news/business/2023/0612/1388371-half-of-young-people-find-it-acceptable-to-buy-fakes">RTÉ coverage</a>. Support 13%, 39% and 52%.</li>
+      <li><a href="https://www.standardmedia.co.ke/sports/amp/business/article/2001521083/kenya-loses-sh800-billion-annually-to-counterfeits">The Standard (Kenya)</a> and <a href="https://allafrica.com/stories/202506090044.html">allAfrica</a>, reporting the Anti-Counterfeit Authority. Support KSh 800 billion, KSh 153 billion and 1 in 5.</li>
+      <li><a href="https://single-market-economy.ec.europa.eu/single-market/digital-product-passport_en">European Commission, Digital Product Passport</a>. Supports Regulation 2024/1781 and the rollout by product group. Battery passport date from secondary sources.</li>
+      <li><a href="https://gs1.org/sites/gs1/files/2024-06/global-industry-endorsement-statement-qr-codes-with-gs1-standards.pdf">GS1 endorsement of QR codes with GS1 standards</a> and the <a href="https://ref.gs1.org/docs/2025/single-2D-barcode-for-private-label-products/">GS1 2D barcode paper</a>. Support the end-2027 retail target.</li>
+      <li><a href="https://www.gmp-compliance.org/gmp-news/eu-vs-us-what-are-the-new-track-and-trace-requirements">GMP-Compliance on EU and US track and trace</a> and <a href="https://gs1.org/industries/healthcare/regulations-pharmaceuticals">GS1 healthcare regulations</a>. Support the pharmaceutical serialization description; dates should be checked with the regulators.</li>
+    </ol>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">Trace is a demonstration on a public test network. It is not an official or regulatory system. Statistics are estimates from the sources above and may have been updated since.</div>
+</footer>
+
+</body>
+</html>
