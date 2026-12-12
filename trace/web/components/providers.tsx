@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
 import { PrivyProvider } from "@privy-io/react-auth";
@@ -17,6 +17,9 @@ type ProvidersProps = {
 export function Providers({ children, privyReady }: ProvidersProps) {
   const [queryClient] = useState(() => new QueryClient());
   const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
+  // Privy's windows use the theme that was active when the page loaded (changing it live needs a reload).
+  const [dark] = useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
+  const config = useMemo(() => ({ ...privyConfig, appearance: { ...privyConfig.appearance, theme: (dark ? "dark" : "light") as "dark" | "light" } }), [dark]);
 
   if (!privyReady || !appId) {
     return (
@@ -28,7 +31,7 @@ export function Providers({ children, privyReady }: ProvidersProps) {
   }
 
   return (
-    <PrivyProvider appId={appId} config={privyConfig}>
+    <PrivyProvider appId={appId} config={config}>
       <QueryClientProvider client={queryClient}>
         <WagmiProvider config={wagmiConfig}><MotionConfig reducedMotion="user">{children}</MotionConfig></WagmiProvider>
       </QueryClientProvider>

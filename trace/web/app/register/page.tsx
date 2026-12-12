@@ -251,7 +251,7 @@ function RegisterInner() {
       <ol className="mt-5 flex gap-2" aria-label="Progress">
         {STEPS.map((s, i) => (
           <li key={s} className="flex-1">
-            <div className={`h-1.5 rounded-full transition-colors duration-500 ${i <= step ? "bg-brand-900" : "bg-line"}`} />
+            <div className={`h-1.5 rounded-full transition-colors duration-500 ${i <= step ? "bg-btn" : "bg-line"}`} />
             <p className={`mt-1.5 text-xs font-semibold ${i === step ? "text-ink-900" : "text-ink-600"}`}>{i + 1}. {s}</p>
           </li>
         ))}

@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 type Variant = "primary" | "accent" | "secondary" | "danger" | "ghost";
 
 const styles: Record<Variant, string> = {
-  primary: "bg-brand-900 text-white hover:bg-brand-700",
-  accent: "bg-accent-500 text-ink-900 hover:brightness-95",
+  primary: "bg-btn text-on-dark hover:bg-btn-hover",
+  accent: "bg-accent-500 text-on-accent hover:brightness-95",
   secondary: "bg-white text-brand-900 border border-line hover:bg-brand-100",
-  danger: "bg-danger-600 text-white hover:brightness-90",
+  danger: "bg-danger-600 text-on-dark hover:brightness-90",
   ghost: "bg-transparent text-brand-700 hover:bg-brand-100",
 };
 
