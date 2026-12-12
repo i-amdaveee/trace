@@ -9,6 +9,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, Min
 import type { Hex } from "viem";
 import { baseSepolia } from "viem/chains";
 import { getMyProfile } from "@/lib/profile";
+import { CheckDraw } from "@/components/check-draw";
 import { GlassCard, PageShell } from "@/components/page-shell";
 import { QrCode } from "@/components/qr-code";
 import { Button, buttonClass, Field, SelectField } from "@/components/ui";
@@ -182,7 +183,7 @@ function RegisterInner() {
     return (
       <Shell wide>
         <div className="text-center">
-          <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-success-100 text-success-600"><Check className="h-7 w-7" aria-hidden /></span>
+          <span className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-full bg-success-100 text-success-600"><CheckDraw className="h-7 w-7" /></span>
           <h1 className="font-display text-4xl tracking-tight sm:text-5xl">Batch <em className="text-brand-700">registered</em></h1>
           <p className="mx-auto mt-2 max-w-md text-ink-600">{done.meta.productName} now has {done.codes.length} unique codes. Each QR code works for one unit.</p>
         </div>
@@ -300,7 +301,11 @@ function RegisterInner() {
                   <code className="break-all font-mono text-[13px]">{address ? shortAddr(address) : "…"}</code>
                   {address && (
                     <button type="button" className="inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold text-brand-700 hover:bg-brand-100" onClick={async () => { await navigator.clipboard?.writeText(address).catch(() => undefined); setCopied(true); setTimeout(() => setCopied(false), 1500); }}>
-                      <Copy className="h-3.5 w-3.5" aria-hidden /> {copied ? "Copied" : "Copy"}
+                      <AnimatePresence mode="wait" initial={false}>
+                        <motion.span key={copied ? "c" : "n"} initial={{ opacity: 0, scale: 0.7 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.7 }} transition={{ duration: 0.15 }} className="inline-flex items-center gap-1">
+                          {copied ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Copy className="h-3.5 w-3.5" aria-hidden />} {copied ? "Copied" : "Copy"}
+                        </motion.span>
+                      </AnimatePresence>
                     </button>
                   )}
                 </div>

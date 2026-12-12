@@ -38,6 +38,8 @@ export function ScanResultView({ result, onReset }: { result: ScanResult; onRese
   const first = result.status === "already_claimed" || result.status === "claimed_by_you" ? result.claimedAt : undefined;
   const when = first ? `${new Date(first * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} (${ago(first)})` : null;
   const batch = "batch" in result ? result.batch : null;
+  const good = result.status === "claimed" || result.status === "claimed_by_you" || result.status === "verified";
+  const warn = result.status === "already_claimed" || result.status === "recalled" || result.status === "invalid_code" || result.status === "reported";
 
   return (
     <AnimatePresence mode="wait">
@@ -48,8 +50,16 @@ export function ScanResultView({ result, onReset }: { result: ScanResult; onRese
         transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
         className="text-center"
       >
-        <span className={`mx-auto mb-5 inline-flex h-16 w-16 items-center justify-center rounded-full ${tone.ring}`}>
-          <tone.Icon className="h-8 w-8" aria-hidden />
+        <span className="relative mx-auto mb-5 inline-flex h-16 w-16">
+          {good && <motion.span aria-hidden initial={{ scale: 1, opacity: 0.45 }} animate={{ scale: 2.1, opacity: 0 }} transition={{ duration: 1.1, delay: 0.25, ease: "easeOut" }} className={`absolute inset-0 rounded-full ${tone.ring}`} />}
+          <motion.span
+            initial={{ scale: 0.4, rotate: -12, opacity: 0 }}
+            animate={warn ? { scale: 1, rotate: [0, -8, 8, -5, 5, 0], opacity: 1 } : { scale: 1, rotate: 0, opacity: 1 }}
+            transition={warn ? { duration: 0.7, delay: 0.2 } : { type: "spring", stiffness: 320, damping: 14, delay: 0.1 }}
+            className={`relative inline-flex h-16 w-16 items-center justify-center rounded-full ${tone.ring}`}
+          >
+            <tone.Icon className="h-8 w-8" aria-hidden />
+          </motion.span>
         </span>
         <h2 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl">{tone.head}</h2>
         {sub && <p className="mx-auto mt-3 max-w-sm text-ink-600">{sub}</p>}
