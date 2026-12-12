@@ -20,9 +20,6 @@ export default function Home() {
 
         <div className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 pt-36 pb-64 md:grid-cols-[1.15fr_0.85fr] md:pt-44 md:pb-[22rem]">
           <Reveal>
-            <p className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/60 px-3 py-1 text-xs font-semibold text-brand-900 backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-500" /> Demo on a test network
-            </p>
             <h1 className="font-display max-w-2xl text-[3.25rem] leading-[0.98] tracking-[-0.02em] text-ink-900 sm:text-[5.5rem]">
               Is this product <em className="text-brand-700">real</em>?
               <span className="block text-ink-900/70">Scan to find out.</span>
