@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Info, LayoutGrid, LogIn, Menu, Package, PlusSquare, ScanLine, User, X } from "lucide-react";
+import { Info, LayoutDashboard, LayoutGrid, LogIn, Menu, Package, PlusSquare, ScanLine, User, X } from "lucide-react";
 import { useAuth } from "@/lib/use-auth";
 
 export function Logo({ className = "h-7 w-7" }: { className?: string }) {
@@ -35,6 +35,7 @@ export function AppHeader() {
     { href: "/batches", label: "Batches", Icon: LayoutGrid },
     ...(signedIn
       ? [
+          { href: "/dashboard", label: "Dashboard", Icon: LayoutDashboard },
           { href: "/my-batches", label: "My batches", Icon: Package },
           { href: "/register", label: "Register", Icon: PlusSquare },
           { href: "/profile", label: "Profile", Icon: User },
@@ -45,7 +46,7 @@ export function AppHeader() {
   return (
     <header className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4 print:hidden">
       {open && <button type="button" aria-label="Close menu" className="pointer-events-auto fixed inset-0 -z-10 cursor-default bg-transparent md:hidden" onClick={() => setOpen(false)} />}
-      <div className="relative w-full max-w-3xl">
+      <div className="relative w-full max-w-4xl">
         <div className="pointer-events-auto flex items-center justify-between rounded-full border border-white/60 bg-white/65 py-2 pl-4 pr-2 shadow-[0_10px_40px_-12px_rgba(15,61,46,0.25)] backdrop-blur-xl">
           <Link href="/" className="flex items-center gap-2.5" onClick={() => setOpen(false)}>
             <Logo />

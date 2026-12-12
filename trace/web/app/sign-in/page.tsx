@@ -16,7 +16,7 @@ function SignIn() {
   const { getAccessToken } = usePrivy();
   const next = useSearchParams()?.get("next");
   // only follow in-app paths
-  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/my-batches";
+  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
   useEffect(() => {
     if (!ready || !authenticated) return;
