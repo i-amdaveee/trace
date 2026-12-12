@@ -1,4 +1,4 @@
-export type Profile = { username: string; email: string; company: string; website: string; contact: string; websiteVerified?: boolean };
+export type Profile = { username: string; email: string; company: string; website: string; contact: string; websiteVerified?: boolean; identityLockedUntil?: string | null };
 export type PublicProfile = { username: string; wallet: string; company: string | null; website: string | null; contact: string | null; website_verified: boolean; trace_approved: boolean };
 
 export const USERNAME_RE = /^[a-z0-9][a-z0-9-]{1,18}[a-z0-9]$/;
