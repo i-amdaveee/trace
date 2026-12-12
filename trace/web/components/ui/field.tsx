@@ -16,7 +16,7 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, "onChange" | "value"> &
 };
 
 const base =
-  "block w-full rounded-xl border border-line bg-surface px-3 py-2 outline-none transition-colors placeholder:text-ink-600/60 focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500";
+  "block w-full rounded-xl border border-line bg-surface px-3 py-2 outline-none transition-colors placeholder:text-ink-600/60 focus:border-brand-700 focus-visible:ring-[3px] focus-visible:ring-accent-500 disabled:cursor-not-allowed disabled:bg-neutral-100 disabled:text-ink-600";
 
 export function Field({ label, helper, error, textarea = false, maxChars, value = "", onChange, className = "", ...rest }: Props) {
   const isError = !!error;
