@@ -14,6 +14,12 @@ import type { BatchInfo, ScanResult } from "@/lib/scan";
 
 /* ---------- the journey of one unit ---------- */
 
+/** Stable, made-up looking code fragment for the demo tiles (same on server and client). */
+function demoCode(i: number) {
+  let x = (i + 1) * 2654435761;
+  return Array.from({ length: 6 }, () => "0123456789abcdef"[(x = Math.imul(x ^ (x >>> 13), 1274126177) >>> 0) % 16]).join("");
+}
+
 function Chapter({ n, title, body, children }: { n: number; title: string; body: string; children: React.ReactNode }) {
   return (
     <Reveal className="relative pb-16 last:pb-0">
@@ -43,9 +49,15 @@ function Journey() {
             <span className="grid h-10 w-10 place-items-center rounded-full bg-brand-100 text-brand-900"><PackagePlus className="h-5 w-5" aria-hidden /></span>
             <div><p className="font-display text-xl leading-tight">Single-origin coffee 250g</p><p className="text-sm text-ink-600">Kilima Roasters · 24 units</p></div>
           </div>
-          <div className="mt-4 grid grid-cols-12 gap-1.5" aria-hidden>
-            {Array.from({ length: 24 }, (_, i) => <motion.span key={i} initial={{ scale: 0 }} whileInView={{ scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.03, type: "spring", stiffness: 300, damping: 18 }} className="aspect-square rounded-md bg-brand-100" />)}
-          </div>
+          <ul className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-4" aria-label="Some of the units in this batch">
+            {Array.from({ length: 11 }, (_, i) => (
+              <motion.li key={i} initial={{ opacity: 0, y: 10, scale: 0.9 }} whileInView={{ opacity: 1, y: 0, scale: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.05, type: "spring", stiffness: 260, damping: 20 }} className="rounded-2xl bg-brand-100/70 px-3 py-2">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-brand-700">Unit {i + 1}</p>
+                <p className="font-mono text-xs text-ink-900">{demoCode(i)}…</p>
+              </motion.li>
+            ))}
+            <motion.li initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: 0.6 }} className="grid place-items-center rounded-2xl border border-dashed border-brand-700/30 px-3 py-2 text-xs font-semibold text-brand-700">+13 more</motion.li>
+          </ul>
         </div>
       </Chapter>
 
