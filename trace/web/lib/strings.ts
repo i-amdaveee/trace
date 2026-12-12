@@ -16,10 +16,4 @@ export const STRINGS = {
   signInPending: "Opening sign in…",
   signInSuccess: "You're signed in.",
   signInError: "We could not sign you in. Please try again.",
-  advancedTitle: "Advanced details",
-  networkLabel: "Network",
-  networkValue: "Base Sepolia",
-  contractLabel: "Contract",
-  contractMissing: "Not set yet",
-  explorerLabel: "Open block explorer",
 } as const;

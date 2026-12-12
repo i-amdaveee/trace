@@ -26,6 +26,14 @@ export function derivedStatus(b: Pick<BatchRow, "status" | "expiry" | "flagCount
   return "active";
 }
 
+/** Plain-language meaning of each label, for tooltips and the "How Trace works" page. */
+export const STATUS_HELP: Record<DerivedStatus, string> = {
+  active: "Registered by its maker and in good standing. Scanning a unit confirms it's genuine.",
+  reported: "Shoppers have flagged a problem with this batch. Treat it with care.",
+  recalled: "The maker has pulled this batch. Please don't use it.",
+  expired: "Past its expiry date.",
+};
+
 export const STATUS_LABEL: Record<DerivedStatus, string> = { active: "Active", recalled: "Recalled", expired: "Expired", reported: "Reported" };
 
 const BASE_COLUMNS = "batch_id,product_name,category,description,producer_name,registrant,current_holder,num_units,expiry,created_at";

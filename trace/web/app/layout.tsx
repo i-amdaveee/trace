@@ -20,10 +20,6 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   const missing = missingEnvNames();
-  const contractAddress = process.env.NEXT_PUBLIC_BATCH_REGISTRY_ADDRESS;
-  const explorerUrl = contractAddress
-    ? `https://sepolia.basescan.org/address/${contractAddress}`
-    : "https://sepolia.basescan.org";
 
   return (
     <html lang="en" className={cn("font-sans", manrope.variable, instrument.variable)}>
@@ -41,24 +37,6 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
             {children}
           </main>
         </Providers>
-        <footer className="mx-auto max-w-3xl px-4 pb-10 text-sm text-muted-foreground">
-          <details>
-            <summary className="inline-flex min-h-11 cursor-pointer items-center">
-              {STRINGS.advancedTitle}
-            </summary>
-            <div className="mt-2 space-y-1">
-              <p>
-                {STRINGS.networkLabel}: {STRINGS.networkValue}
-              </p>
-              <p>
-                {STRINGS.contractLabel}: {contractAddress ?? STRINGS.contractMissing}
-              </p>
-              <a href={explorerUrl} target="_blank" rel="noreferrer" className="underline">
-                {STRINGS.explorerLabel}
-              </a>
-            </div>
-          </details>
-        </footer>
       </body>
     </html>
   );

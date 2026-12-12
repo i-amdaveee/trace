@@ -26,6 +26,7 @@ export function AppHeader() {
           <span className="font-display text-[1.65rem] leading-none tracking-tight text-ink-900">trace</span>
         </Link>
         <nav aria-label="Primary" className="flex items-center gap-0.5 text-sm font-medium text-ink-900 sm:gap-1">
+          <Link href="/how-it-works" className={`${link} hidden md:inline-flex`}>How it works</Link>
           <Link href="/batches" className={`${link} hidden sm:inline-flex`}>Batches</Link>
           {ready && authenticated ? (
             <>
