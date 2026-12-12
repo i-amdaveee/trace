@@ -46,12 +46,23 @@ export async function POST(req: Request) {
   if (batch.status === BatchStatus.Recalled) return json({ status: "recalled" });
   if (batch.expiry !== 0n && BigInt(Math.floor(Date.now() / 1000)) >= batch.expiry) return json({ status: "expired" });
 
+  /** Keeps a private record of each claimed unit (leaf + time) so producers can see scan activity. */
+  const record = (claimedAtSec: number, tx?: string) => {
+    if (!claimedAtSec) return;
+    void db
+      .from("unit_claims")
+      .upsert({ batch_id: id, unit_leaf: leaf, claimed_at: new Date(claimedAtSec * 1000).toISOString(), tx_hash: tx ?? null }, { onConflict: "batch_id,unit_leaf", ignoreDuplicates: true })
+      .then(() => undefined, () => undefined);
+  };
+
   const claimedInfo = async () => {
     const c = await client.readContract({ address: registry, abi: batchRegistryAbi, functionName: "getUnitClaim", args: [id, leaf] });
     return { claimedAt: Number(c.claimedAt) };
   };
   if (await client.readContract({ address: registry, abi: batchRegistryAbi, functionName: "isUnitClaimed", args: [id, leaf] })) {
-    return json({ status: "already_claimed", ...(await claimedInfo()) });
+    const info = await claimedInfo();
+    record(info.claimedAt); // fills in claims made before scan history existed
+    return json({ status: "already_claimed", ...info });
   }
 
   const proof = proofAt(leaves, index);
@@ -74,7 +85,9 @@ export async function POST(req: Request) {
       if (receipt.status !== "success") throw new Error("reveal reverted");
       return hash;
     });
-    return json({ status: "claimed", txHash, claimedAt: Math.floor(Date.now() / 1000) });
+    const claimedAt = Math.floor(Date.now() / 1000);
+    record(claimedAt, txHash);
+    return json({ status: "claimed", txHash, claimedAt });
   } catch (err) {
     const text = String((err as { shortMessage?: string; message?: string })?.shortMessage ?? (err as Error)?.message ?? err);
     // someone else claimed it a moment before us

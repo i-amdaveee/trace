@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, BadgeCheck, ExternalLink, Flag, PackageSearch } from "lucide-react";
 import { BatchActions } from "@/components/batch-actions";
+import { ScanActivityCard } from "@/components/scan-activity";
 import { FlowBackground } from "@/components/flow-background";
 import { Badge, buttonClass, Skeleton } from "@/components/ui";
 import { derivedStatus, getBatch, STATUS_HELP, STATUS_LABEL, type BatchRow, type TransferRow } from "@/lib/batches";
@@ -100,6 +101,8 @@ function Detail({ batch, transfers, onChanged }: { batch: BatchRow; transfers: T
       </div>
 
       <BatchActions batch={batch} transfers={transfers} onChanged={onChanged} />
+
+      <ScanActivityCard batch={batch} />
 
       <div className="rounded-3xl bg-white/90 p-6 shadow-sm ring-1 ring-line backdrop-blur">
         <h2 className="font-display text-2xl">Custody trail</h2>
