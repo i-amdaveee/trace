@@ -1,3 +1,7 @@
+"use client";
+
+import { useEffect } from "react";
+import { AnimatePresence, motion, useAnimationControls } from "motion/react";
 import { AlertCircle } from "lucide-react";
 import type { InputHTMLAttributes } from "react";
 
@@ -16,9 +20,13 @@ const base =
 
 export function Field({ label, helper, error, textarea = false, maxChars, value = "", onChange, className = "", ...rest }: Props) {
   const isError = !!error;
+  const shake = useAnimationControls();
+  useEffect(() => {
+    if (error) void shake.start({ x: [0, -7, 7, -5, 5, -2, 0], transition: { duration: 0.45 } });
+  }, [error, shake]);
   const border = isError ? "border-danger-600" : "";
   return (
-    <div className="space-y-2">
+    <motion.div animate={shake} className="space-y-2">
       <label className="text-[14px] font-semibold text-ink-900">
         {label}
         {textarea ? (
@@ -43,12 +51,14 @@ export function Field({ label, helper, error, textarea = false, maxChars, value 
         <p className="text-[12px] text-ink-600">{value.length}/{maxChars}</p>
       )}
       {helper && <p className="text-[14px] text-ink-600">{helper}</p>}
-      {isError && (
-        <div className="flex items-start">
-          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger-600" aria-hidden />
-          <span className="ml-3 text-[14px] text-danger-600">{error}</span>
-        </div>
-      )}
-    </div>
+      <AnimatePresence initial={false}>
+        {isError && (
+          <motion.div key={error} initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }} className="flex items-start">
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger-600" aria-hidden />
+            <span className="ml-3 text-[14px] text-danger-600">{error}</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
   );
 }

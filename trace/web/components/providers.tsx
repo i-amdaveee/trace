@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import { PrivyProvider } from "@privy-io/react-auth";
 import { WagmiProvider } from "@privy-io/wagmi";
 import { privyConfig } from "@/lib/privy-config";
@@ -29,7 +30,7 @@ export function Providers({ children, privyReady }: ProvidersProps) {
   return (
     <PrivyProvider appId={appId} config={privyConfig}>
       <QueryClientProvider client={queryClient}>
-        <WagmiProvider config={wagmiConfig}>{children}</WagmiProvider>
+        <WagmiProvider config={wagmiConfig}><MotionConfig reducedMotion="user">{children}</MotionConfig></WagmiProvider>
       </QueryClientProvider>
     </PrivyProvider>
   );
