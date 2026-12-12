@@ -18,7 +18,7 @@ function ProfileForm() {
   const { user, getAccessToken } = usePrivy();
   const router = useRouter();
   const next = useSearchParams()?.get("next");
-  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/my-batches";
+  const dest = next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
 
   const [form, setForm] = useState<Profile>(EMPTY);
   const [loaded, setLoaded] = useState(false);
