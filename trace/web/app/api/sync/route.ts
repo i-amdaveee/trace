@@ -12,7 +12,7 @@ export const runtime = "nodejs";
  * result into Supabase so the history and "my batches" stay current. Safe to call repeatedly.
  */
 export async function POST(req: Request) {
-  if (!rateLimit(`sync:${clientIp(req)}`, 30, 60_000)) return json({ error: "slow_down" }, 429);
+  if (!(await rateLimit(`sync:${clientIp(req)}`, 30, 60_000))) return json({ error: "slow_down" }, 429);
   const body = await readJson(req);
   const txHash = body?.txHash;
   if (!isHex32(txHash)) return json({ error: "bad_tx" }, 400);

@@ -1,22 +1,20 @@
 import "server-only";
+import { memoryLimit } from "@/lib/memory-limit";
+import { adminClient } from "@/lib/server/admin";
 
 /**
- * Small in-memory sliding-window limiter. Good enough to blunt casual abuse; on serverless each
- * instance keeps its own counts, so put a real limiter (Upstash, Vercel WAF) in front for production.
+ * Counts one request against `key` and says whether it's still within `limit` per `windowMs`.
+ * Counts live in Supabase (`rate_hit`), so they survive redeploys and are shared by every server instance.
+ * If the database function isn't there yet (migration not applied) or errors, it falls back to a per-instance
+ * in-memory counter instead of blocking everyone.
  */
-const hits = new Map<string, number[]>();
-
-export function rateLimit(key: string, limit: number, windowMs: number): boolean {
-  const now = Date.now();
-  const recent = (hits.get(key) ?? []).filter((t) => now - t < windowMs);
-  if (recent.length >= limit) {
-    hits.set(key, recent);
-    return false;
+export async function rateLimit(key: string, limit: number, windowMs: number): Promise<boolean> {
+  const db = adminClient();
+  if (db) {
+    const { data, error } = await db.rpc("rate_hit", { p_key: key, p_limit: limit, p_window_seconds: Math.max(1, Math.ceil(windowMs / 1000)) });
+    if (!error && typeof data === "boolean") return data;
   }
-  recent.push(now);
-  hits.set(key, recent);
-  if (hits.size > 5000) for (const [k, v] of hits) if (!v.some((t) => now - t < windowMs)) hits.delete(k);
-  return true;
+  return memoryLimit(key, limit, windowMs);
 }
 
 export function clientIp(req: Request): string {

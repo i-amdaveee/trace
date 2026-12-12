@@ -33,7 +33,7 @@ In the Privy dashboard → your app → **Allowed origins**, add the Vercel addr
 4. Sign in, complete your profile, register a batch.
 
 ## 5. Things to know
-- The rate limiter keeps counts in memory per server instance, so it is only a light brake. Put Vercel's WAF or an Upstash limiter in front before a public launch.
+- Rate limits are shared through Supabase (`rate_hit`, from `202412140001_rate_limits.sql`), so they survive redeploys. If that migration is missing the app falls back to a per-server counter. Still consider Vercel's WAF for bulk abuse.
 - `/api/claim` can take up to a minute (it waits a block). The route sets `maxDuration = 60`; make sure your Vercel plan allows that.
 - Keep the relayer wallet topped up: it pays gas for every buyer's scan and for new producers' first top-up.
 - Rotate any key that was ever pasted into a chat or screenshot.

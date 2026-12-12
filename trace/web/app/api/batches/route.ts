@@ -15,7 +15,7 @@ export const runtime = "nodejs";
  * data can ever be stored, and first-write-wins cannot be abused to store different data.
  */
 export async function POST(req: Request) {
-  if (!rateLimit(`batches:${clientIp(req)}`, 20, 60_000)) return json({ error: "slow_down" }, 429);
+  if (!(await rateLimit(`batches:${clientIp(req)}`, 20, 60_000))) return json({ error: "slow_down" }, 429);
   const body = await readJson(req);
   if (!body) return json({ error: "bad_request" }, 400);
 

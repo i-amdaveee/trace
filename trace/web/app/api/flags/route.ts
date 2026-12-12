@@ -12,7 +12,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Files a "this looks fake" report. One report per device per batch; counts use distinct devices. */
 export async function POST(req: Request) {
   const ip = clientIp(req);
-  if (!rateLimit(`flags:ip:${ip}`, 5, 60 * 60_000)) return json({ error: "slow_down", message: "Too many reports. Try again later." }, 429);
+  if (!(await rateLimit(`flags:ip:${ip}`, 5, 60 * 60_000))) return json({ error: "slow_down", message: "Too many reports. Try again later." }, 429);
   const body = await readJson(req);
   const { batchId, deviceId, reason, evidence } = (body ?? {}) as Record<string, unknown>;
   if (!isHex32(batchId)) return json({ error: "bad_batch_id", message: "That batch code isn't valid." }, 400);
@@ -20,7 +20,7 @@ export async function POST(req: Request) {
   const text = typeof reason === "string" ? reason.trim() : "";
   if (text.length < 10 || text.length > 500) return json({ error: "bad_reason", message: "Tell us what looks wrong, in 10 to 500 characters." }, 400);
   const extra = typeof evidence === "string" ? evidence.trim().slice(0, 500) : null;
-  if (!rateLimit(`flags:batch:${(batchId as string).toLowerCase()}:${deviceId}`, 2, 60 * 60_000)) return json({ error: "slow_down" }, 429);
+  if (!(await rateLimit(`flags:batch:${(batchId as string).toLowerCase()}:${deviceId}`, 2, 60 * 60_000))) return json({ error: "slow_down" }, 429);
 
   const db = adminClient();
   if (!db) return json({ error: "not_configured" }, 503);

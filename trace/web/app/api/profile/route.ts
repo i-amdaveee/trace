@@ -28,7 +28,7 @@ export async function POST(req: Request) {
   const auth = await authUser(req);
   if (auth === "not_configured") return json({ error: "not_configured" }, 503);
   if (!auth) return json({ error: "sign_in_required" }, 401);
-  if (!rateLimit(`profile:${auth.userId}`, 20, 60 * 60_000)) return json({ error: "slow_down" }, 429);
+  if (!(await rateLimit(`profile:${auth.userId}`, 20, 60 * 60_000))) return json({ error: "slow_down" }, 429);
 
   const b = await readJson(req);
   if (!b || typeof b.address !== "string" || !isAddress(b.address)) return json({ error: "bad_address" }, 400);

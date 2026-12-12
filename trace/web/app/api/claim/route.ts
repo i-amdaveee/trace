@@ -17,12 +17,12 @@ export const maxDuration = 60;
  */
 export async function POST(req: Request) {
   const ip = clientIp(req);
-  if (!rateLimit(`claim:ip:${ip}`, 12, 60_000)) return json({ status: "busy", message: "Too many tries. Wait a minute." }, 429);
+  if (!(await rateLimit(`claim:ip:${ip}`, 12, 60_000))) return json({ status: "busy", message: "Too many tries. Wait a minute." }, 429);
   const body = await readJson(req);
   const batchId = body?.batchId;
   const unitCode = body?.unitCode;
   if (!isHex32(batchId) || !isHex32(unitCode)) return json({ status: "invalid_code" }, 400);
-  if (!rateLimit(`claim:batch:${(batchId as string).toLowerCase()}`, 60, 60_000)) return json({ status: "busy", message: "This batch is busy. Try again shortly." }, 429);
+  if (!(await rateLimit(`claim:batch:${(batchId as string).toLowerCase()}`, 60, 60_000))) return json({ status: "busy", message: "This batch is busy. Try again shortly." }, 429);
 
   const registry = registryAddress();
   const db = adminClient();
