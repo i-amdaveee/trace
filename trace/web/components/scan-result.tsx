@@ -8,7 +8,8 @@ import { buttonClass } from "@/components/ui";
 
 const tones = {
   claimed: { Icon: ShieldCheck, ring: "bg-success-100 text-success-600", head: "This unit is genuine.", sub: "You're the first to scan it. It's now marked as used, so a copy of this code won't pass." },
-  already_claimed: { Icon: Copy, ring: "bg-warning-100 text-warning-700", head: "This code was already used.", sub: "Someone scanned it before you. That can mean this pack is a copy. If you didn't expect that, report it." },
+  already_claimed: { Icon: Copy, ring: "bg-warning-100 text-warning-700", head: "This code was already used.", sub: "Someone scanned it before you. If that was the shop, or someone you know, it can be fine. If you didn't expect it, be careful: this pack may be a copy." },
+  claimed_by_you: { Icon: ShieldCheck, ring: "bg-success-100 text-success-600", head: "This unit is genuine.", sub: "You checked it earlier on this device. The code stays marked as used, so a copy of it can't pass." },
   invalid_code: { Icon: Ban, ring: "bg-danger-100 text-danger-600", head: "This code isn't valid.", sub: "The batch is real, but this code doesn't belong to any unit in it. The pack may be fake." },
   recalled: { Icon: Ban, ring: "bg-danger-100 text-danger-600", head: "This batch was recalled.", sub: "The producer has pulled it. Please don't use this product." },
   verified: { Icon: CheckCircle2, ring: "bg-success-100 text-success-600", head: "This batch is registered.", sub: "Its details match the public record." },
@@ -18,6 +19,15 @@ const tones = {
   error: { Icon: CircleAlert, ring: "bg-neutral-100 text-neutral-600", head: "Something went wrong.", sub: "" },
 } as const;
 
+/** "5 hours ago", "3 days ago". */
+function ago(sec: number) {
+  const d = Math.max(0, Math.floor(Date.now() / 1000) - sec);
+  if (d < 60) return "just now";
+  if (d < 3600) return `${Math.floor(d / 60)} min ago`;
+  if (d < 86400) return `${Math.floor(d / 3600)} h ago`;
+  return `${Math.floor(d / 86400)} days ago`;
+}
+
 function short(addr: string) {
   return addr.length > 12 ? `${addr.slice(0, 6)}…${addr.slice(-4)}` : addr;
 }
@@ -25,7 +35,8 @@ function short(addr: string) {
 export function ScanResultView({ result, onReset }: { result: ScanResult; onReset: () => void }) {
   const tone = tones[result.status];
   const sub = result.status === "error" ? result.message : tone.sub;
-  const when = result.status === "already_claimed" && result.claimedAt ? new Date(result.claimedAt * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" }) : null;
+  const first = result.status === "already_claimed" || result.status === "claimed_by_you" ? result.claimedAt : undefined;
+  const when = first ? `${new Date(first * 1000).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })} (${ago(first)})` : null;
   const batch = "batch" in result ? result.batch : null;
 
   return (
@@ -42,7 +53,7 @@ export function ScanResultView({ result, onReset }: { result: ScanResult; onRese
         </span>
         <h2 className="font-display text-4xl leading-tight tracking-tight sm:text-5xl">{tone.head}</h2>
         {sub && <p className="mx-auto mt-3 max-w-sm text-ink-600">{sub}</p>}
-        {when && <p className="mt-1 text-sm text-ink-600">First scanned {when}</p>}
+        {when && <p className="mt-1 text-sm text-ink-600">{result.status === "claimed_by_you" ? "You first scanned it" : "First scanned"} {when}</p>}
 
         {batch && (
           <dl className="mx-auto mt-7 max-w-sm space-y-3 rounded-3xl bg-brand-100/60 p-5 text-left text-sm">
