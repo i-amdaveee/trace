@@ -20,7 +20,7 @@ const RESERVE = parseEther("0.01"); // never drain the relayer below this (it pa
  * the relayer keeps for buyers' claims.
  */
 export async function POST(req: Request) {
-  if (!rateLimit(`fund:ip:${clientIp(req)}`, 10, 60 * 60_000)) return json({ error: "slow_down" }, 429);
+  if (!(await rateLimit(`fund:ip:${clientIp(req)}`, 10, 60 * 60_000))) return json({ error: "slow_down" }, 429);
 
   const appId = process.env.NEXT_PUBLIC_PRIVY_APP_ID;
   const secret = process.env.PRIVY_APP_SECRET;
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
   const pub = getPublicClient();
   if ((await pub.getBalance({ address })) >= ENOUGH) return json({ status: "enough" });
 
-  if (!rateLimit(`fund:user:${userId}`, 3, 24 * 60 * 60_000) || !rateLimit("fund:global", 40, 60 * 60_000)) {
+  if (!(await rateLimit(`fund:user:${userId}`, 3, 24 * 60 * 60_000)) || !(await rateLimit("fund:global", 40, 60 * 60_000))) {
     return json({ status: "limit_reached" }, 429);
   }
   if ((await pub.getBalance({ address: relayer.address })) < RESERVE + TOP_UP) {

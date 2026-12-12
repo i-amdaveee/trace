@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   const auth = await authUser(req);
   if (auth === "not_configured") return json({ error: "not_configured" }, 503);
   if (!auth) return json({ error: "sign_in_required" }, 401);
-  if (!rateLimit(`verify:${auth.userId}`, 10, 60 * 60_000)) return json({ error: "slow_down", message: "Too many checks. Try again in a little while." }, 429);
+  if (!(await rateLimit(`verify:${auth.userId}`, 10, 60 * 60_000))) return json({ error: "slow_down", message: "Too many checks. Try again in a little while." }, 429);
 
   const db = adminClient();
   if (!db) return json({ error: "not_configured" }, 503);
