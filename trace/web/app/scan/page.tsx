@@ -81,7 +81,7 @@ function ScanFlow() {
             </Tabs.List>
 
             <Tabs.Panel value="camera" className="pt-5">
-              <div className="relative aspect-square overflow-hidden rounded-3xl bg-brand-900">
+              <div className="relative aspect-square overflow-hidden rounded-3xl bg-btn">
                 <Scanner
                   onScan={(codes) => {
                     const text = codes[0]?.rawValue;

@@ -9,7 +9,7 @@ const badgeData: Record<BadgeVariant, { cls: string; Icon: LucideIcon }> = {
   reported: { cls: "bg-warning-100 text-warning-700", Icon: Flag },
   warning: { cls: "bg-warning-100 text-warning-700", Icon: Flag },
   expired: { cls: "bg-neutral-100 text-neutral-600", Icon: Clock },
-  demo: { cls: "bg-accent-500 text-ink-900", Icon: Search },
+  demo: { cls: "bg-accent-500 text-on-accent", Icon: Search },
 };
 
 export function Badge({ variant = "active", children }: { variant?: BadgeVariant; children: ReactNode }) {

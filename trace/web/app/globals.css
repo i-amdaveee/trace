@@ -29,6 +29,14 @@
   --color-neutral-600: #5e6b66;
   --color-neutral-100: #eef1ef;
 
+  /* Filled buttons and dark sections keep their own tokens so they read the same in both themes. */
+  --color-btn: #0f3d2e;
+  --color-btn-hover: #1f7a5c;
+  --color-on-dark: #ffffff;
+  --color-on-accent: #1b2a24;
+  --color-deep: #0b2e22;
+  --color-paper: #f6f8f5;
+
   --font-display: var(--font-instrument), ui-serif, Georgia, serif;
   --font-body: var(--font-manrope), system-ui, sans-serif;
 }
@@ -154,6 +162,98 @@
 .silk { animation: silk-move 60s linear infinite; will-change: transform; }
 @media (prefers-reduced-motion: reduce) { .silk { animation: none !important; } }
 
+
+/* ---------- Dark theme ----------
+   Applied when <html class="dark">. Overrides the same tokens, so cards (bg-white), tints and text flip together. */
+:root {
+  --flow-from: #f3f6f4;
+  --flow-via: #dde8e2;
+  --flow-to: #bcd0c6;
+}
+html.dark {
+  color-scheme: dark;
+  --color-white: #13211b;
+  --color-bg: #0a1410;
+  --color-surface: #13211b;
+  --color-line: #27413a;
+  --color-ink-900: #e9f2ed;
+  --color-ink-600: #9fb5aa;
+  --color-brand-900: #c2e8d5;
+  --color-brand-700: #6fd6a8;
+  --color-brand-100: #173529;
+  --color-accent-100: #3a2d0b;
+  --color-success-600: #62d6a2;
+  --color-success-100: #123a2a;
+  --color-danger-600: #ff8f86;
+  --color-danger-100: #3d1a17;
+  --color-warning-700: #f4c352;
+  --color-warning-100: #3a2d0c;
+  --color-neutral-600: #9fb5aa;
+  --color-neutral-100: #1c2a24;
+  --color-btn: #1f7a5c;
+  --color-btn-hover: #2a9a74;
+  --color-deep: #071a14;
+  --color-paper: #0d1a15;
+  --flow-from: #0b1612;
+  --flow-via: #0e1d17;
+  --flow-to: #12281f;
+
+  --background: #0a1410;
+  --foreground: #e9f2ed;
+  --card: #13211b;
+  --card-foreground: #e9f2ed;
+  --popover: #13211b;
+  --popover-foreground: #e9f2ed;
+  --primary: #1f7a5c;
+  --primary-foreground: #ffffff;
+  --secondary: #173529;
+  --secondary-foreground: #c2e8d5;
+  --muted: #17261f;
+  --muted-foreground: #9fb5aa;
+  --accent: #3a2d0b;
+  --accent-foreground: #e9f2ed;
+  --border: #27413a;
+  --input: #27413a;
+  --sidebar: #13211b;
+  --sidebar-foreground: #e9f2ed;
+  --sidebar-accent: #173529;
+  --sidebar-accent-foreground: #c2e8d5;
+  --sidebar-border: #27413a;
+}
+/* Privy's windows follow the theme too. */
+html.dark,
+html.dark #headlessui-portal-root {
+  --privy-color-accent: #1f7a5c;
+  --privy-color-accent-light: #2a9a74;
+  --privy-color-accent-hover: #2a9a74;
+  --privy-color-accent-dark: #164d3a;
+  --privy-color-accent-darkest: #0f3d2e;
+  --privy-color-foreground: #e9f2ed;
+  --privy-color-foreground-2: #9fb5aa;
+  --privy-color-foreground-3: #9fb5aa;
+  --privy-color-background: #13211b;
+  --privy-color-background-2: #17261f;
+  --privy-color-background-3: #173529;
+  --privy-color-error: #ff8f86;
+  --privy-color-error-light: #3d1a17;
+}
+/* Printing (the QR sheet) is always light, whatever the screen theme. */
+@media print {
+  html.dark {
+    color-scheme: light;
+    --color-white: #ffffff;
+    --color-bg: #f7faf8;
+    --color-surface: #ffffff;
+    --color-line: #d5e3dc;
+    --color-ink-900: #1b2a24;
+    --color-ink-600: #5e6b66;
+    --color-brand-900: #0f3d2e;
+    --color-brand-700: #1f7a5c;
+    --color-brand-100: #e6f2ec;
+    --background: #ffffff;
+    --foreground: #1b2a24;
+  }
+}
 
 /* Privy's sign-in and confirmation windows, restyled to match Trace. */
 :root,

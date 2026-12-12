@@ -17,14 +17,14 @@ const LINES = Array.from({ length: 16 }, (_, i) => ({
 export function FlowBackground({ className = "" }: { className?: string }) {
   return (
     <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${className}`}>
-      <div className="absolute inset-0 bg-gradient-to-b from-[#f3f6f4] via-[#dde8e2] to-[#bcd0c6]" />
+      <div className="absolute inset-0 bg-gradient-to-b from-[var(--flow-from)] via-[var(--flow-via)] to-[var(--flow-to)]" />
 
-      <div className="flow-a absolute -left-[10%] top-[5%] h-[65%] w-[60%] rounded-full bg-brand-700/40 blur-[100px]" />
-      <div className="flow-b absolute -right-[12%] top-[15%] h-[60%] w-[55%] rounded-full bg-accent-500/35 blur-[110px]" />
-      <div className="flow-a absolute bottom-[-12%] left-[20%] h-[50%] w-[55%] rounded-full bg-[#7fb89f]/45 blur-[100px]" />
+      <div className="flow-a absolute -left-[10%] top-[5%] h-[65%] w-[60%] rounded-full bg-btn-hover/40 blur-[100px] dark:opacity-60" />
+      <div className="flow-b absolute -right-[12%] top-[15%] h-[60%] w-[55%] rounded-full bg-accent-500/35 blur-[110px] dark:opacity-40" />
+      <div className="flow-a absolute bottom-[-12%] left-[20%] h-[50%] w-[55%] rounded-full bg-[#7fb89f]/45 blur-[100px] dark:opacity-30" />
 
-      <div className="flow-streak absolute left-[6%] top-[40%] h-24 w-[75%] rounded-full bg-gradient-to-r from-transparent via-accent-500/70 to-transparent blur-2xl" />
-      <div className="flow-streak absolute left-[28%] top-[50%] h-16 w-[60%] rounded-full bg-gradient-to-r from-transparent via-brand-700/60 to-transparent blur-2xl [animation-delay:-6s]" />
+      <div className="flow-streak absolute left-[6%] top-[40%] h-24 w-[75%] rounded-full bg-gradient-to-r from-transparent via-accent-500/70 to-transparent blur-2xl dark:opacity-50" />
+      <div className="flow-streak absolute left-[28%] top-[50%] h-16 w-[60%] rounded-full bg-gradient-to-r from-transparent via-btn-hover/60 to-transparent blur-2xl dark:opacity-50 [animation-delay:-6s]" />
 
       {/* silk lines */}
       <div className="absolute inset-x-0 bottom-[4%] h-[46%] opacity-80 [mask-image:linear-gradient(to_bottom,transparent,black_40%,black_85%,transparent)]">

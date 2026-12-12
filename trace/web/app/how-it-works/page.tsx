@@ -39,7 +39,7 @@ function Journey() {
 
   return (
     <div ref={ref} className="relative ml-10 sm:ml-16">
-      <div aria-hidden className="absolute -left-[1.55rem] top-0 bottom-0 w-px bg-brand-900/15 sm:-left-[2.55rem]" />
+      <div aria-hidden className="absolute -left-[1.55rem] top-0 bottom-0 w-px bg-btn/15 sm:-left-[2.55rem]" />
       <motion.div aria-hidden style={{ scaleY: p }} className="absolute -left-[1.55rem] top-0 bottom-0 w-[3px] origin-top rounded-full bg-gradient-to-b from-brand-700 to-accent-500 sm:-left-[2.6rem]" />
       <motion.div aria-hidden style={{ top: dotTop }} className="absolute -left-[1.55rem] z-10 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent-500 shadow-[0_0_0_6px_rgba(242,169,0,0.25)] sm:-left-[2.55rem]" />
 
@@ -165,7 +165,7 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      <section className="bg-[#f6f8f5] px-4 py-20">
+      <section className="bg-paper px-4 py-20">
         <div className="mx-auto max-w-2xl"><Journey /></div>
       </section>
 
@@ -180,37 +180,37 @@ export default function HowItWorksPage() {
         </div>
       </section>
 
-      <section id="labels" className="scroll-mt-24 bg-[#0b2e22] px-4 py-24 text-white">
+      <section id="labels" className="scroll-mt-24 bg-deep px-4 py-24 text-on-dark">
         <div className="mx-auto max-w-3xl">
           <Reveal>
             <h2 className="font-display text-4xl tracking-tight sm:text-5xl">What the <em className="text-accent-500">labels</em> mean</h2>
-            <p className="mt-2 max-w-md text-white/60">You&apos;ll see these tags on batches across Trace.</p>
+            <p className="mt-2 max-w-md text-on-dark/60">You&apos;ll see these tags on batches across Trace.</p>
           </Reveal>
           <div className="mt-8 grid gap-3 sm:grid-cols-2">
             {labels.map((l, i) => (
               <Reveal key={l} delay={i * 0.06}>
-                <div className="h-full rounded-3xl bg-white/[0.07] p-5">
+                <div className="h-full rounded-3xl bg-on-dark/[0.07] p-5">
                   <Badge variant={l}>{STATUS_LABEL[l]}</Badge>
-                  <p className="mt-3 text-white/80">{STATUS_HELP[l]}</p>
+                  <p className="mt-3 text-on-dark/80">{STATUS_HELP[l]}</p>
                 </div>
               </Reveal>
             ))}
           </div>
 
           <Reveal className="mt-10 grid gap-3 sm:grid-cols-2">
-            <div className="rounded-3xl bg-white/[0.07] p-5">
+            <div className="rounded-3xl bg-on-dark/[0.07] p-5">
               <p className="flex items-center gap-2 font-semibold"><Hand className="h-4 w-4 text-accent-500" aria-hidden /> Hand over</p>
-              <p className="mt-2 text-white/70">The current holder passes the whole batch to someone else, such as a distributor or a shop. The receiver accepts it, and the move is recorded.</p>
+              <p className="mt-2 text-on-dark/70">The current holder passes the whole batch to someone else, such as a distributor or a shop. The receiver accepts it, and the move is recorded.</p>
             </div>
-            <div className="rounded-3xl bg-white/[0.07] p-5">
+            <div className="rounded-3xl bg-on-dark/[0.07] p-5">
               <p className="flex items-center gap-2 font-semibold"><ShieldCheck className="h-4 w-4 text-accent-500" aria-hidden /> Recall</p>
-              <p className="mt-2 text-white/70">Only the maker can pull a batch that has a defect or a safety problem. Anyone who scans it afterwards is told not to use it.</p>
+              <p className="mt-2 text-on-dark/70">Only the maker can pull a batch that has a defect or a safety problem. Anyone who scans it afterwards is told not to use it.</p>
             </div>
           </Reveal>
 
           <div className="mt-12 flex flex-wrap gap-3">
             <Link href="/scan" className={buttonClass("accent")}><QrIcon className="h-4 w-4" aria-hidden /> Scan a product</Link>
-            <Link href="/register" className={buttonClass("secondary", "!bg-white/10 !text-white hover:!bg-white/20")}>Register your products</Link>
+            <Link href="/register" className={buttonClass("secondary", "!bg-on-dark/10 !text-on-dark hover:!bg-on-dark/20")}>Register your products</Link>
           </div>
         </div>
       </section>

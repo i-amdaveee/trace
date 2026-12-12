@@ -4,12 +4,13 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { Info, LayoutDashboard, LayoutGrid, LogIn, Menu, Package, PlusSquare, ScanLine, User, X } from "lucide-react";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { useAuth } from "@/lib/use-auth";
 
 export function Logo({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg viewBox="0 0 32 32" className={className} fill="none" aria-hidden>
-      <circle cx="16" cy="16" r="16" fill="#0f3d2e" />
+      <circle cx="16" cy="16" r="16" style={{ fill: "var(--color-btn)" }} />
       <path d="M5 15c3-5 6-5 9 0s6 5 9 0 3-3 4-3" stroke="#f2a900" strokeWidth="2.4" strokeLinecap="round" />
       <path d="M5 21c3-5 6-5 9 0s6 5 9 0 3-3 4-3" stroke="#7fb89f" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
@@ -55,8 +56,9 @@ export function AppHeader() {
           <nav aria-label="Primary" className="flex items-center gap-1 text-sm font-medium text-ink-900">
             <div className="hidden items-center gap-1 md:flex">
               {items.map(({ href, label }) => <Link key={href} href={href} className={link}>{label}</Link>)}
+              <ThemeToggle />
             </div>
-            <Link href="/scan" className="inline-flex items-center gap-2 rounded-full bg-brand-900 px-4 py-2 text-white transition-colors hover:bg-brand-700" onClick={() => setOpen(false)}>
+            <Link href="/scan" className="inline-flex items-center gap-2 rounded-full bg-btn px-4 py-2 text-on-dark transition-colors hover:bg-btn-hover" onClick={() => setOpen(false)}>
               <ScanLine className="h-4 w-4" aria-hidden /> Scan
             </Link>
             <button type="button" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} aria-controls="mobile-menu" onClick={() => setOpen((o) => !o)} className="grid h-10 w-10 place-items-center rounded-full text-ink-900 transition-colors hover:bg-brand-100 md:hidden">
@@ -83,6 +85,7 @@ export function AppHeader() {
                     </Link>
                   </motion.li>
                 ))}
+                <li><ThemeToggle variant="row" /></li>
               </ul>
             </motion.div>
           )}

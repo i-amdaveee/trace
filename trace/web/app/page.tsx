@@ -52,18 +52,18 @@ export default function Home() {
 
         {/* giant wordmark, cropped by the section edge like the reference */}
         <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-0 select-none overflow-hidden text-center leading-none">
-          <span className="font-display block translate-y-[3%] text-[clamp(9rem,32vw,26rem)] italic pb-2 tracking-[-0.04em] text-white/95">
+          <span className="font-display block translate-y-[3%] text-[clamp(9rem,32vw,26rem)] italic pb-2 tracking-[-0.04em] text-on-dark/95 dark:text-on-dark/[0.14]">
             trace
           </span>
         </div>
       </section>
 
       {/* How it works */}
-      <section className="bg-[#0b2e22] px-6 py-24 text-white">
+      <section className="bg-deep px-6 py-24 text-on-dark">
         <div className="mx-auto max-w-6xl">
           <Reveal>
             <h2 className="font-display max-w-lg text-4xl tracking-tight sm:text-6xl">From maker to buyer, <em className="text-accent-500">one clear trail.</em></h2>
-            <p className="mt-3 max-w-md text-sm text-white/60">
+            <p className="mt-3 max-w-md text-sm text-on-dark/60">
               Proof lives on a public record. The product details stay readable and simple.
             </p>
             <Link href="/how-it-works" className={buttonClass("accent", "mt-6")}>See how it works</Link>
@@ -71,13 +71,13 @@ export default function Home() {
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(({ icon: Icon, title, body }, i) => (
               <Reveal key={title} delay={i * 0.08}>
-                <div className={`h-full rounded-[1.75rem] p-6 transition-transform duration-500 hover:-translate-y-1 ${i === 2 ? "bg-white text-ink-900" : "bg-white/[0.06] text-white"}`}>
-                  <span className={`mb-6 inline-flex h-11 w-11 items-center justify-center rounded-full ${i === 2 ? "bg-accent-500 text-ink-900" : "bg-white/10 text-accent-500"}`}>
+                <div className={`h-full rounded-[1.75rem] p-6 transition-transform duration-500 hover:-translate-y-1 ${i === 2 ? "bg-white text-ink-900" : "bg-on-dark/[0.06] text-on-dark"}`}>
+                  <span className={`mb-6 inline-flex h-11 w-11 items-center justify-center rounded-full ${i === 2 ? "bg-accent-500 text-on-accent" : "bg-white/10 text-accent-500"}`}>
                     <Icon className="h-5 w-5" aria-hidden />
                   </span>
                   <p className={`text-xs font-semibold ${i === 2 ? "text-brand-700" : "text-accent-500"}`}>0{i + 1}</p>
                   <h3 className="font-display mt-1 text-3xl">{title}</h3>
-                  <p className={`mt-2 text-sm ${i === 2 ? "text-ink-600" : "text-white/60"}`}>{body}</p>
+                  <p className={`mt-2 text-sm ${i === 2 ? "text-ink-600" : "text-on-dark/60"}`}>{body}</p>
                 </div>
               </Reveal>
             ))}
