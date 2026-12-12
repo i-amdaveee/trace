@@ -9,6 +9,7 @@ import { AlertCircle, ArrowLeft, ArrowRight, Check, Copy, Download, Loader2, Min
 import type { Hex } from "viem";
 import { baseSepolia } from "viem/chains";
 import { getMyProfile } from "@/lib/profile";
+import { PhotoPicker } from "@/components/photo-picker";
 import { CheckDraw } from "@/components/check-draw";
 import { GlassCard, PageShell } from "@/components/page-shell";
 import { QrCode } from "@/components/qr-code";
@@ -49,7 +50,7 @@ function RegisterInner() {
   const registry = registryAddress();
 
   const [step, setStep] = useState(0);
-  const [m, setM] = useState({ productName: "", category: "", description: "", producerName: "" });
+  const [m, setM] = useState<{ productName: string; category: string; description: string; producerName: string; photo: string | null }>({ productName: "", category: "", description: "", producerName: "", photo: null });
   const [units, setUnits] = useState(24);
   const [expiry, setExpiry] = useState("");
   const [stage, setStage] = useState<null | 0 | 1 | 2>(null);
@@ -58,7 +59,7 @@ function RegisterInner() {
   const [copied, setCopied] = useState(false);
   const [minDate] = useState(tomorrow);
 
-  const meta: BatchMetadata = useMemo(() => ({ ...m, photo: null }), [m]);
+  const meta: BatchMetadata = useMemo(() => ({ ...m }), [m]);
   const stepError = useMemo(() => {
     if (step === 0) return validateMetadata(meta);
     if (step === 1) {
@@ -263,6 +264,7 @@ function RegisterInner() {
               <Field label="Product name" placeholder="e.g. Highland Honey, 500g" value={m.productName} maxChars={80} onChange={(e) => setM({ ...m, productName: e.target.value })} />
               <SelectField label="Category" value={m.category} onChange={(category) => setM({ ...m, category })} options={CATEGORIES} />
               <Field label="Producer or brand" placeholder="e.g. Mara Apiaries" value={m.producerName} maxChars={80} onChange={(e) => setM({ ...m, producerName: e.target.value })} />
+              <PhotoPicker value={m.photo} onChange={(photo) => setM((cur) => ({ ...cur, photo }))} />
               <Field label="Description (optional)" textarea placeholder="What should a buyer know? Origin, harvest, ingredients…" value={m.description} maxChars={400} onChange={(e) => setM({ ...m, description: e.target.value })} />
             </>
           )}
@@ -287,6 +289,12 @@ function RegisterInner() {
           {step === 2 && (
             <>
               <dl className="space-y-3 rounded-3xl bg-brand-100/60 p-5 text-sm">
+                {m.photo && (
+                  <div>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={m.photo} alt="Your product" className="mb-1 h-28 w-full rounded-2xl object-cover" />
+                  </div>
+                )}
                 <Row k="Product" v={m.productName} />
                 <Row k="Category" v={m.category} />
                 <Row k="Producer" v={m.producerName} />
