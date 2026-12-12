@@ -13,6 +13,9 @@ export const privyConfig: PrivyClientConfig = {
   },
   appearance: {
     theme: "light",
-    accentColor: "#b4553a",
+    accentColor: "#0f3d2e",
+    logo: "/logo.svg",
+    landingHeader: "Welcome to Trace",
+    loginMessage: "Sign in with your email or phone. No wallet needed.",
   },
 };
